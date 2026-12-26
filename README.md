@@ -1,5 +1,7 @@
 # 4D-STEM Tableaux
 
+**Run it in your browser: <https://david-a-muller.github.io/4D-Tableaux/>**
+
 Single-file web page (`index.html`, no dependencies) that simulates 4D-STEM data from a simple object. It has two tabs.
 
 ## Tableaux tab
