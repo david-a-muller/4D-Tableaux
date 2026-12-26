@@ -1,14 +1,46 @@
 # 4D-STEM Tableaux
 
-Single-file web page (`index.html`, no dependencies) that simulates 4D-STEM data from a simple object and shows it two ways:
+Single-file web page (`index.html`, no dependencies) that simulates 4D-STEM data from a simple object. It has two tabs.
+
+## Tableaux tab
 
 - a **diffraction tableau**: the diffraction pattern at each of rows × columns probe positions;
 - a **vBF tableau**: the virtual bright-field image at each of rows × columns detector pixels.
 
-**Live version:** <https://david-a-muller.github.io/4D-Tableaux/>
+The two tableaux sit side by side when the window is wide enough. A setup panel shows the object (with each probe position as a coloured circle of the probe radius |C1|α and a cross), the probe, and the mean detector pattern. Each circle's colour is the border colour of its diffraction tile. Hovering a tile reads out values and highlights the matching position in the setup panel.
 
-Choose a single atom, two atoms or a duck, or load an image, a CSV/text array or a 2D `.npy` file. Set the defocus C1, the astigmatism A1 and its angle (and C3 if wanted), the beam energy and convergence angle. Figures export as PNG, SVG and vector PDF.
+## Scan movie tab
 
-Optics and sign conventions follow C3P-0 (Krivanek aberrations, C1 > 0 overfocus, A = A_p exp(-i chi), y up). In the weak-phase limit the vBF tiles reproduce C3P-0's T(K_f, Q_p). `test_core.js` checks this and the agreement of the two exact routes: `node test_core.js index.html`.
+Draw a line on the object (drag, or type start and end coordinates in Å), set the number of scan positions and the dwell time, and the probe steps along the line while the diffraction pattern updates. Probe positions are not snapped to pixels. The movie loops, with Play/Pause and a frame slider. Axes labels and numbers can be switched on (off by default). The two-panel movie can be saved as:
+
+- **GIF**, looping forever (written by the page itself; one shared 256-colour palette; delay = dwell time rounded to 10 ms, minimum 20 ms);
+- **WebM** and **MP4**, recorded in real time by the browser's media recorder (repeated until at least 3 s; which formats are offered depends on the browser). Convert with ffmpeg for other formats.
+
+An export-size option (1× or 2×) applies to all three.
+
+## Objects
+
+- **Single atom**, **Two atoms** (separation, in-plane rotation, and depth of the 2nd atom below the first, in nm);
+- **Duck** (fraction of the field of view);
+- **Two ducks (2nd flipped)**: the second duck is the first mirrored left to right. Controls: distance between the ducks (Å, positive or negative; a negative value swaps their sides), in-plane rotation of the pair (degrees, counter-clockwise), and depth of the 2nd duck (nm). With zero distance and zero depth they overlap into a two-headed duck;
+- a loaded file: an image, a CSV/text array or a 2D `.npy` file (a dropped file also works), fitted into the chosen fraction of the field of view.
+
+For a depth above zero the second object lies that far downstream of the first, with the probe focus C1 defined at the first. The wave is propagated by the Fresnel factor exp(−iπλΔz|K|²) between the two layers. The mean pattern in the detector panel has no closed form then, so it is averaged over an 8 × 8 grid of probe positions (marked "sampled"). The object panel shows the projected (summed) phase.
+
+## Settings and defaults
+
+Defaults: duck filling 0.5 of the field of view, peak phase 0.7 rad, t = exp(iφ), 300 kV, α = 30 mrad, C1 = +30 nm, 256 × 256 grid, 40 Å field of view, 3 × 3 tableaux, 25 Å scan window, detector half-width 1.1 K_max, inferno colour map, linear diffraction scale, common 0-to-max vBF scale, bright-field disk outline off. Astigmatism A1 and its angle, C3, and the Display options (colour map, scales, tile size, units, outlines, caption) are in the sidebar. At 30 mrad and 300 kV, K_max × field of view must stay at or below N/4 to avoid aliasing; the page warns if not.
+
+Figures export as PNG, SVG and vector PDF.
+
+## Conventions and tests
+
+Optics and sign conventions follow C3P-0 (Krivanek aberrations, C1 > 0 overfocus, A = A_p exp(−iχ), y up in every panel). In the weak-phase limit the vBF tiles reproduce C3P-0's T(K_f, Q_p).
+
+Regression test: `node test_core.js index.html`. It checks that the diffraction and vBF routes agree (for one layer and for two layers at different depth), that each pattern sums to 1, that the mean pattern matches the average over probe positions, that depth → 0 reproduces the one-layer object, that the weak-phase tiles match C3P-0, and that the detector lattices are symmetric.
+
+## Hosting
+
+Put `index.html` at the root of a repository, or in a subfolder of one that already has GitHub Pages turned on. Settings → Pages → Deploy from a branch → `main` / root.
 
 Developed by David A. Muller and Claude. MIT License.

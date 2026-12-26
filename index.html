@@ -31,6 +31,13 @@ select{max-width:100%}
 .info{font-size:12px;color:var(--ink2);background:#f3f3f0;border-radius:6px;padding:6px 8px;margin-top:6px;font-variant-numeric:tabular-nums}
 .warn{color:var(--warn)}
 section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin-bottom:16px}
+.tabs{display:flex;gap:4px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.srow{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px;align-items:center}
+.srow label{font-size:13px;display:flex;align-items:center;gap:5px}
+.srow input[type=number]{width:70px}
+input[type=range]{vertical-align:middle;width:260px}
 .pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:16px}
 .pair>section.card{flex:1 1 auto;min-width:0;margin-bottom:0}
 .pair .sub{width:0;min-width:100%}
@@ -72,11 +79,13 @@ details.theory summary{font-weight:650;cursor:pointer}
   <fieldset>
     <legend>Object</legend>
     <div class="row"><label for="obj">Object</label>
-      <select id="obj"><option value="atom">Single atom</option><option value="two">Two atoms</option><option value="duck" selected>Duck</option><option value="file">Load file…</option></select></div>
+      <select id="obj"><option value="atom">Single atom</option><option value="two">Two atoms</option><option value="duck" selected>Duck</option><option value="ducks2">Two ducks (2nd flipped)</option><option value="file">Load file…</option></select></div>
     <div class="row" id="rowFile" style="display:none"><input type="file" id="file" accept="image/*,.npy,.csv,.txt,.tsv" style="max-width:100%"></div>
     <div class="hint" id="fileInfo" style="display:none"></div>
     <div class="row" id="rowSep"><label for="sep">Atom separation</label><input type="number" id="sep" value="1.2" step="0.1" min="0.1"><span class="u">Å</span></div>
-    <div class="row" id="rowAng"><label for="oang">Orientation</label><input type="number" id="oang" value="0" step="15"><span class="u">°</span></div>
+    <div class="row" id="rowDepth"><label for="zsep">Depth of 2nd object</label><input type="number" id="zsep" value="0" step="0.5" min="0"><span class="u">nm</span></div>
+    <div class="row" id="rowDsep"><label for="dsep">Distance between ducks</label><input type="number" id="dsep" value="0" step="1"><span class="u">Å</span></div>
+    <div class="row" id="rowAng"><label for="oang">In-plane rotation</label><input type="number" id="oang" value="0" step="15"><span class="u">°</span></div>
     <div class="row" id="rowFill"><label for="fill">Fraction of field of view</label><input type="number" id="fill" value="0.5" step="0.05" min="0.1" max="1"><span class="u"></span></div>
     <div class="row" id="rowInv"><label for="inv">Invert (dark = high phase)</label><input type="checkbox" id="inv"><span class="u"></span></div>
     <div class="row"><label for="phi">Peak phase shift</label><input type="number" id="phi" value="0.7" step="0.1" min="0"><span class="u">rad</span></div>
@@ -101,14 +110,14 @@ details.theory summary{font-weight:650;cursor:pointer}
     <div class="row"><label for="L">Field of view</label><input type="number" id="L" value="40" step="0.8" min="2"><span class="u">Å</span></div>
     <div class="info" id="gridInfo"></div>
   </fieldset>
-  <fieldset>
+  <fieldset class="onlyT">
     <legend>Diffraction tableau (probe positions)</legend>
     <div class="row"><label for="dr">Rows</label><input type="number" id="dr" value="3" min="1" max="16" step="1"><span class="u"></span></div>
     <div class="row"><label for="dc">Columns</label><input type="number" id="dc" value="3" min="1" max="16" step="1"><span class="u"></span></div>
     <div class="row"><label for="win">Scan window</label><input type="number" id="win" value="25" step="0.8" min="1"><span class="u">Å</span></div>
     <div class="row"><label for="dwin">Detector half-width</label><input type="number" id="dwin" value="1.1" step="0.1" min="0.3"><span class="u">K<sub>max</sub></span></div>
   </fieldset>
-  <fieldset>
+  <fieldset class="onlyT">
     <legend>vBF tableau (detector pixels)</legend>
     <div class="row"><label for="vr">Rows</label><input type="number" id="vr" value="3" min="1" max="16" step="1"><span class="u"></span></div>
     <div class="row"><label for="vc">Columns</label><input type="number" id="vc" value="3" min="1" max="16" step="1"><span class="u"></span></div>
@@ -131,6 +140,33 @@ details.theory summary{font-weight:650;cursor:pointer}
 </aside>
 
 <main>
+  <div class="tabs"><button id="tbT" class="on">Tableaux</button><button id="tbS">Scan movie</button></div>
+  <div id="tabS" style="display:none">
+  <section class="card" id="secScan">
+    <h2>Scan movie — the probe moving along a line</h2>
+    <p class="sub">Drag on the object to draw the scan line from its start (open circle) to its end, or type the coordinates. The probe (orange circle, with its × at the centre) steps along the line, and the diffraction pattern at each position is shown on the right. The object, probe, grid and display settings in the sidebar apply. The movie loops continuously.</p>
+    <div class="srow">
+      <label>Start x <input type="number" id="sx1" step="0.5"> y <input type="number" id="sy1" step="0.5"> Å</label>
+      <label>End x <input type="number" id="sx2" step="0.5"> y <input type="number" id="sy2" step="0.5"> Å</label>
+    </div>
+    <div class="srow">
+      <label>Scan positions <input type="number" id="sn" value="40" min="2" max="300" step="1"></label>
+      <label>Dwell time <input type="number" id="sdw" value="100" min="20" step="10"> ms</label>
+      <label>Detector half-width <input type="number" id="sdwin" value="1.1" min="0.3" step="0.1"> K<sub>max</sub></label>
+      <label><input type="checkbox" id="saxes"> Axes labels and numbers</label>
+      <label>Export size <select id="sscale"><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    </div>
+    <div class="status" id="sstat"></div>
+    <div class="figbox"><canvas class="fig" id="cvScan"></canvas></div>
+    <div class="btns" style="align-items:center">
+      <button id="splay">Play</button>
+      <input type="range" id="sslider" min="0" max="0" value="0" step="1"><span class="hint" id="slab"></span>
+      <button id="sgif" class="primary">Save GIF</button><button id="swebm">Save WebM</button><button id="smp4">Save MP4</button>
+    </div>
+    <p class="hint">GIF loops forever. WebM and MP4 are recorded in real time from the movie, so they take as long as the scan itself (repeated until at least 3 s), and the formats a browser can record vary. Set a player to loop, or convert with ffmpeg for other formats.</p>
+  </section>
+  </div>
+  <div id="tabT">
   <section class="card" id="secGuide">
     <h2>Setup: object, probe and detector</h2>
     <p class="sub">Each coloured circle and cross marks one probe position of the diffraction tableau and has the probe radius (the dashed circle in the probe panel); its colour is the border of the matching diffraction tile; orange circles on the detector map mark the pixels of the vBF tableau. The detector map is the diffraction pattern averaged over all probe positions. The dashed circle on the probe is the geometric defocus radius |C1|α.</p>
@@ -155,6 +191,7 @@ details.theory summary{font-weight:650;cursor:pointer}
   </section>
   </div>
 
+    </div>
   <details class="theory" open>
     <summary>Theory, conventions and numerics</summary>
     <p>The probe is A(<b>K</b>) = A<sub>p</sub>(<b>K</b>) e<sup>−iχ(<b>K</b>)</sup>, with A<sub>p</sub> = 1 inside the aperture |<b>K</b>| ≤ K<sub>max</sub> = α/λ. The aberration function χ, with C1 &gt; 0 overfocus, the A1 angle measured from +K<sub>x</sub> and y pointing up in every panel, is the one used in C3P-0. The probe in real space is P(<b>r</b>) = ∫ A(<b>K</b>) e<sup>+2πi<b>K</b>·<b>r</b></sup> d<b>K</b>. For an object of transmission function t(<b>r</b>):</p>
@@ -165,6 +202,8 @@ details.theory summary{font-weight:650;cursor:pointer}
       <li><b>vBF tableau</b>: fixed <b>K</b><sub>f</sub>. Using the convolution form, Ψ(<b>K</b><sub>f</sub>; <b>R</b><sub>p</sub>) = ∫ A(−<b>Q</b>) t̃(<b>K</b><sub>f</sub> + <b>Q</b>) e<sup>+2πi<b>Q</b>·<b>R</b><sub>p</sub></sup> d<b>Q</b>, so the whole image over all <b>R</b><sub>p</sub> comes from one inverse FFT per detector pixel. The two routes are exact and agree to rounding error, which is checked in the test script supplied with the source.</li>
       <li><b>Link to C3P-0</b>: for t = 1 + iφ, the Fourier transform of a vBF tile over <b>R</b><sub>p</sub> is |A(<b>K</b><sub>f</sub>)|²δ(<b>Q</b><sub>p</sub>) + φ̃(<b>Q</b><sub>p</sub>) T(<b>K</b><sub>f</sub>, <b>Q</b><sub>p</sub>), with the T plotted in the vBF slices of C3P-0. This simulation reproduces that to first order in φ, sign conventions included, so a tile's contrast is the object filtered by one slice of T. Strong objects add the higher-order terms that C3P-0 omits.</li>
     </ul>
+    <p><b>Two layers at different depth.</b> For "Two atoms" with a depth above zero, or for "Two ducks", the second object lies that depth downstream of the first, with the probe focus C1 defined at the first. The wave leaving the first layer is propagated by the Fresnel factor exp(−iπλΔz|<b>K</b>|²) (the same sign convention as the C1 term of χ) before it meets the second. Diffraction tiles follow this directly. Each vBF tile needs three FFTs instead of one, because Ψ(<b>K</b><sub>f</sub>; <b>R</b><sub>p</sub>) = ∫ t<sub>1</sub>(<b>r</b>) F<sub>K</sub>(<b>r</b>) P(<b>r</b> − <b>R</b><sub>p</sub>) d<b>r</b> with F<sub>K</sub> the second layer's phase-modulated transmission propagated by Δz. The two routes agree to rounding error, and a depth of zero reproduces the one-layer object. The mean pattern in the detector panel has no closed form here, so it is averaged over an 8 × 8 grid of probe positions. The second duck is the first mirrored left to right, and the two are placed the chosen distance apart (centre to centre, along x; a negative value swaps their sides), so with zero distance they overlap into a two-headed duck. The in-plane rotation turns the whole pair, counter-clockwise, about the centre of the field of view. The object panel shows the projected (summed) phase.</p>
+    <p><b>Scan movie.</b> The Scan movie tab uses the same object, probe and grid. The probe is stepped along the line you draw, at equally spaced positions that are not snapped to pixels (the probe is shifted by an exact Fourier phase ramp), and the diffraction pattern is computed at each one exactly as in the diffraction tableau. The detector window is cropped to the chosen half-width. Each animation frame shows the probe outline |C1|α on the object and the current pattern, and the movie loops. The GIF is written by the page itself (one shared 256-colour palette, endless loop, delay = dwell time rounded to 10 ms, minimum 20 ms). WebM and MP4 are recorded in real time from the same frames by the browser's media recorder, so which of them are offered depends on the browser.</p>
     <p><b>Numerics.</b> The object lives on a periodic N × N grid of field of view L, with the object centred at (0, 0). Make sure the probe, whose geometric radius is about |C1|α plus the diffraction limit, fits well inside L, or its periodic images will overlap. The aperture should be sampled by at least ~8 pixels in radius (K<sub>max</sub>L ≥ 8) and K<sub>max</sub>L ≤ N/4, so that the intensity images are not aliased. The aperture edge is a one-pixel linear ramp. Probe positions snap to the nearest grid pixel. The vBF detector pixels are a lattice of the simulation's detector pixels, with a pitch rounded to a whole number of them (an even number if the tableau has an even number of rows or columns, so the lattice stays symmetric about <b>K</b><sub>f</sub> = 0).</p>
     <p><b>Loading an object.</b> Images (PNG, JPEG, …) are converted to grey levels, so bright means high phase unless "Invert" is ticked. Plain text or CSV arrays and 2D .npy files (float, int or uint) are rescaled to 0–1. In every case the array is fitted into the stated fraction of the field of view, keeping its aspect ratio, and scaled so that its maximum becomes the peak phase shift.</p>
     <p class="hint"><b>Credits.</b> Developed by David A. Muller and Claude, using the optics, conventions and figure tools of C3P-0 and the 4D-STEM Browser. MIT License. Background: D. Ma, G. Li, D. A. Muller, S. E. Zeltmann (2026), <i>Ultramicroscopy</i> 283:114351, <a href="https://doi.org/10.1016/j.ultramic.2026.114351">doi:10.1016/j.ultramic.2026.114351</a>.</p>
@@ -223,7 +262,7 @@ function chi(x,y,O){
 
 // ---- simulation set-up. shape: Float64Array N*N, index iy*N+ix, y UP, object centre at pixel (N/2,N/2).
 // phimax: peak phase (rad). model: "exp" -> t=exp(i phi);  "weak" -> t=1+i phi.
-function buildSim(N,L,O,shape,phimax,model){
+function buildSim(N,L,O,shape,phimax,model,shape2,dzA){
   const fft=getFFT(N), NN=N*N, dx=L/N, KmaxPx=O.Kmax*L, wrap=i=>i<N/2?i:i-N;
   const Ar=new Float64Array(NN), Ai=new Float64Array(NN);
   let s2=0;
@@ -235,7 +274,15 @@ function buildSim(N,L,O,shape,phimax,model){
   const tr=new Float64Array(NN), ti=new Float64Array(NN);
   for(let i=0;i<NN;i++){ const p=phimax*shape[i]; if(model==="weak"){ tr[i]=1; ti[i]=p; } else { tr[i]=Math.cos(p); ti[i]=Math.sin(p); } }
   const Tr=Float64Array.from(tr), Ti=Float64Array.from(ti); fft.fft2(Tr,Ti,false);
-  return { N,L,dx,O,Ar,Ai,tr,ti,Tr,Ti,KmaxPx,fft,wrap };
+  const sim={ N,L,dx,O,Ar,Ai,tr,ti,Tr,Ti,KmaxPx,fft,wrap,two:false };
+  if(shape2 && dzA>0){   // second layer dzA (Angstrom) downstream of the first; Fresnel propagator exp(-i pi lambda dz K^2), same sign convention as the C1 term of chi
+    const t2r=new Float64Array(NN), t2i=new Float64Array(NN), Hr=new Float64Array(NN), Hi=new Float64Array(NN);
+    for(let i=0;i<NN;i++){ const p=phimax*shape2[i]; if(model==="weak"){ t2r[i]=1; t2i[i]=p; } else { t2r[i]=Math.cos(p); t2i[i]=Math.sin(p); } }
+    for(let iy=0;iy<N;iy++){ const ky=wrap(iy)/L; for(let ix=0;ix<N;ix++){ const kx=wrap(ix)/L, ph=-Math.PI*O.lam*dzA*(kx*kx+ky*ky); Hr[iy*N+ix]=Math.cos(ph); Hi[iy*N+ix]=Math.sin(ph); } }
+    const T2r=Float64Array.from(t2r), T2i=Float64Array.from(t2i); fft.fft2(T2r,T2i,false);
+    Object.assign(sim,{two:true,dz:dzA,t2r,t2i,T2r,T2i,Hr,Hi});
+  }
+  return sim;
 }
 
 // probe P(r-R) (complex, real space) for integer-or-fractional pixel position (px,py)
@@ -247,6 +294,14 @@ function probeAt(sim,px,py,re,im){
   sim.fft.fft2(re,im,true);
 }
 
+// Two-layer: given the Fourier transform of (probe x t1), propagate dz, multiply by t2 in real space, transform back to the detector plane. In place.
+function twoLayerTail(sim,re,im){
+  const NN=sim.N*sim.N, {Hr,Hi,t2r,t2i}=sim;
+  for(let i=0;i<NN;i++){ const a=re[i], b=im[i]; re[i]=a*Hr[i]-b*Hi[i]; im[i]=a*Hi[i]+b*Hr[i]; }
+  sim.fft.fft2(re,im,true);
+  for(let i=0;i<NN;i++){ const a=re[i], b=im[i]; re[i]=a*t2r[i]-b*t2i[i]; im[i]=a*t2i[i]+b*t2r[i]; }
+  sim.fft.fft2(re,im,false);
+}
 // Route 1: diffraction pattern at probe pixel (px,py), cropped to |u|,|v| <= D pixels. Returns Float32Array (2D+1)^2, top row = +ky.
 // Intensity normalised so that the full pattern sums to 1 for a pure phase object.
 function dpAt(sim,px,py,D,work){
@@ -254,6 +309,7 @@ function dpAt(sim,px,py,D,work){
   probeAt(sim,px,py,re,im);
   for(let i=0;i<NN;i++){ const a=re[i], b=im[i]; re[i]=a*tr[i]-b*ti[i]; im[i]=a*ti[i]+b*tr[i]; }
   sim.fft.fft2(re,im,false);
+  if(sim.two) twoLayerTail(sim,re,im);
   const W=2*D+1, out=new Float32Array(W*W), f=1/NN;
   for(let r=0;r<W;r++){ const v=D-r, iy=(v+N)%N; for(let c=0;c<W;c++){ const u=c-D, ix=(u+N)%N, g=iy*N+ix; out[r*W+c]=(re[g]*re[g]+im[g]*im[g])*f; } }
   return out;
@@ -263,6 +319,18 @@ function dpAt(sim,px,py,D,work){
 // Psi_R(m_f) = ifft2[ A(-q) t~(q+m_f) ](R). Returns Float32Array N*N (y up, index iy*N+ix) of |Psi|^2/N^2.
 function vbfAt(sim,mx,my,work){
   const {N,Ar,Ai,Tr,Ti}=sim, NN=N*N, re=work.re, im=work.im;
+  if(sim.two){
+    // Psi(Kf;R) = int D_K(r') P(r'-R) dr', D_K = t1 * ifft[ H(Q) T2(Q+Kf) ]  (the Fresnel kernel is even), then the same correlation with the probe as in the one-layer case
+    const {T2r,T2i,Hr,Hi,tr,ti}=sim;
+    for(let iy=0;iy<N;iy++){ const ky=(iy+my+N*4)%N; for(let ix=0;ix<N;ix++){ const g=iy*N+ix, gt=ky*N+((ix+mx+N*4)%N), c=T2r[gt], d=T2i[gt]; re[g]=c*Hr[g]-d*Hi[g]; im[g]=c*Hi[g]+d*Hr[g]; } }
+    sim.fft.fft2(re,im,true);
+    for(let i=0;i<NN;i++){ const a=re[i], b=im[i]; re[i]=a*tr[i]-b*ti[i]; im[i]=a*ti[i]+b*tr[i]; }
+    sim.fft.fft2(re,im,false);
+    for(let iy=0;iy<N;iy++){ const jy=(N-iy)%N; for(let ix=0;ix<N;ix++){ const g=iy*N+ix, ga=jy*N+((N-ix)%N), a=Ar[ga], b=Ai[ga], c=re[g], d=im[g]; re[g]=a*c-b*d; im[g]=a*d+b*c; } }
+    sim.fft.fft2(re,im,true);
+    const out=new Float32Array(NN), f=1/NN; for(let i=0;i<NN;i++) out[i]=(re[i]*re[i]+im[i]*im[i])*f;
+    return out;
+  }
   for(let iy=0;iy<N;iy++){ const jy=(N-iy)%N, ky=(iy+my+N*4)%N;
     for(let ix=0;ix<N;ix++){ const jx=(N-ix)%N, g=iy*N+ix, ga=jy*N+jx, a=Ar[ga], b=Ai[ga];
       if(!a&&!b){ re[g]=0; im[g]=0; continue; }
@@ -273,7 +341,18 @@ function vbfAt(sim,mx,my,work){
 }
 
 // Mean diffraction pattern over all probe positions: (1/N^6) sum_m |A(m)|^2 |t~(m_f-m)|^2 ; returns Float32Array N*N in FFT order.
-function meanDP(sim){
+function meanDP(sim,work){
+  if(sim.two){ // no closed form with propagation between the layers: average the full patterns over an n x n grid of probe positions
+    const N=sim.N, NN=N*N, n=8, out=new Float32Array(NN), acc=new Float64Array(NN), re=work.re, im=work.im;
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++){
+      probeAt(sim,Math.round((i+0.5)*N/n),Math.round((j+0.5)*N/n),re,im);
+      const {tr,ti}=sim; for(let k=0;k<NN;k++){ const a=re[k], b=im[k]; re[k]=a*tr[k]-b*ti[k]; im[k]=a*ti[k]+b*tr[k]; }
+      sim.fft.fft2(re,im,false); twoLayerTail(sim,re,im);
+      for(let k=0;k<NN;k++) acc[k]+=re[k]*re[k]+im[k]*im[k]; }
+    const f=1/(NN*n*n); for(let k=0;k<NN;k++) out[k]=acc[k]*f; return out; }
+  return meanDP1(sim);
+}
+function meanDP1(sim){
   const {N,Ar,Ai,Tr,Ti,fft}=sim, NN=N*N, a=new Float64Array(NN), z=new Float64Array(NN), b=new Float64Array(NN), z2=new Float64Array(NN);
   for(let i=0;i<NN;i++){ a[i]=Ar[i]*Ar[i]+Ai[i]*Ai[i]; b[i]=Tr[i]*Tr[i]+Ti[i]*Ti[i]; }
   fft.fft2(a,z,false); fft.fft2(b,z2,false);
@@ -353,7 +432,7 @@ const $ = id => document.getElementById(id);
 const sleep0 = () => new Promise(r=>setTimeout(r,0));
 const FONT = "Arial, Helvetica, sans-serif";
 const mctx = document.createElement("canvas").getContext("2d");
-const S = { token:0, p:null, O:null, sim:null, simKey:null, dp:null, dpKey:null, vb:null, vbKey:null, file:null, fileId:0, hl:null, work:null };
+const S = { tab:"tab", token:0, p:null, O:null, sim:null, simKey:null, dp:null, dpKey:null, vb:null, vbKey:null, file:null, fileId:0, hl:null, work:null };
 
 // ---------------------------------------------------------------- colour maps
 function hex2rgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
@@ -460,19 +539,25 @@ function duckVals(){
   poly([[0.1,-0.2],[0.2,0.2],[0.5,0.2],[0.45,-0.15]],0.7);            // short neck
   ell(0.35,0.35,0.36,0.34,0,0.7);                                     // big round head
   poly([[0.62,0.38],[0.66,0.14],[0.99,0.22],[0.97,0.32]],0.5);        // beak
-  ell(-0.2,-0.22,0.22,0.12,0.3,0.9);                                  // simple small wing
   ell(0.46,0.46,0.085,0.095,0,0);                                     // big eye
   const d=x.getImageData(0,0,n,n).data, v=new Float64Array(n*n); for(let i=0;i<n*n;i++) v[i]=d[4*i]/255; return v;
 }
 function normMax(a){ let m=0; for(const v of a) if(v>m) m=v; if(m>0) for(let i=0;i<a.length;i++) a[i]/=m; return a; }
-function buildShape(p){
+function mirrorX(a,N){ const o=new Float64Array(N*N); for(let iy=0;iy<N;iy++) for(let ix=0;ix<N;ix++) o[iy*N+ix]=a[iy*N+((N-ix)%N)]; return o; }
+function rollX(a,N,s){ if(!s) return a; const o=new Float64Array(N*N); for(let iy=0;iy<N;iy++) for(let ix=0;ix<N;ix++) o[iy*N+ix]=a[iy*N+(((ix-s)%N)+N)%N]; return o; }
+function rotateImg(a,N,deg){ if(!deg) return a; const th=deg*Math.PI/180, c=Math.cos(th), s=Math.sin(th), o=new Float64Array(N*N), h=N/2;
+  for(let iy=0;iy<N;iy++) for(let ix=0;ix<N;ix++){ const x=ix-h, y=iy-h, sx=c*x+s*y+h, sy=-s*x+c*y+h, x0=Math.floor(sx), y0=Math.floor(sy);
+    if(x0<0||y0<0||x0>=N-1||y0>=N-1) continue; const fx=sx-x0, fy=sy-y0, g=y0*N+x0;
+    o[iy*N+ix]=(1-fx)*(1-fy)*a[g]+fx*(1-fy)*a[g+1]+(1-fx)*fy*a[g+N]+fx*fy*a[g+N+1]; }
+  return o; }
+function buildLayers(p){   // returns [layer1, layer2|null]; layer 2 lies p.zsep nm downstream of layer 1
   const N=p.N, L=p.L;
-  if(p.obj==="atom") return shapeAtoms(N,L,[[0,0]]);
-  if(p.obj==="two") return shapeTwoAtoms(N,L,p.sep,p.oang);
-  if(p.obj==="duck"){ return normMax(gaussBlur(placeImage(N,duckVals(),DUCK_N,DUCK_N,p.fill),N,0.12/(L/N))); }
-  const f=S.file; if(!f) return new Float64Array(N*N);
+  if(p.obj==="atom") return [shapeAtoms(N,L,[[0,0]]),null];
+  if(p.obj==="two"){ const a=p.oang*Math.PI/180, h=p.sep/2; return [shapeAtoms(N,L,[[h*Math.cos(a),h*Math.sin(a)]]), shapeAtoms(N,L,[[-h*Math.cos(a),-h*Math.sin(a)]])]; }
+  if(p.obj==="duck"||p.obj==="ducks2"){ const d=normMax(gaussBlur(placeImage(N,duckVals(),DUCK_N,DUCK_N,p.fill),N,0.12/(L/N))); if(p.obj!=="ducks2") return [d,null]; const s=Math.round(p.dsep/2/(L/N)); return [rotateImg(rollX(d,N,-s),N,p.oang),rotateImg(rollX(mirrorX(d,N),N,s),N,p.oang)]; }
+  const f=S.file; if(!f) return [new Float64Array(N*N),null];
   const v=new Float64Array(f.w*f.h); for(let i=0;i<v.length;i++){ const a=f.alpha?f.alpha[i]:1; v[i]=a*(p.inv?1-f.lum[i]:f.lum[i]); }
-  return normMax(placeImage(N,normMax(v),f.w,f.h,p.fill));
+  return [normMax(placeImage(N,normMax(v),f.w,f.h,p.fill)),null];
 }
 async function loadFile(file){
   const name=file.name, low=name.toLowerCase(); let w,h,lum,alpha=null;
@@ -492,14 +577,14 @@ async function loadFile(file){
 const g=(id,d)=>{ const v=parseFloat($(id).value); return isFinite(v)?v:d; };
 const gi=(id,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(g(id,lo))));
 function readParams(){
-  const p={ obj:$("obj").value, sep:Math.max(0.1,g("sep",1.2)), oang:g("oang",0), fill:Math.min(1,Math.max(0.1,g("fill",0.8))), inv:$("inv").checked, phi:Math.max(0,g("phi",0.6)), model:$("model").value,
+  const p={ obj:$("obj").value, sep:Math.max(0.1,g("sep",1.2)), oang:g("oang",0), fill:Math.min(1,Math.max(0.1,g("fill",0.8))), inv:$("inv").checked, dsep:g("dsep",0), zsep:Math.max(0,g("zsep",0)), phi:Math.max(0,g("phi",0.6)), model:$("model").value,
     kV:Math.max(10,g("kV",300)), alpha:Math.max(0.5,g("alpha",21.4)), C1:g("C1",0), A1:g("A1",0), A1a:g("A1a",0), C3:g("C3",0),
     N:+$("N").value, L:Math.max(2,g("L",12.8)), dr:gi("dr",1,16), dc:gi("dc",1,16), dwin:Math.max(0.3,g("dwin",1.5)), vr:gi("vr",1,16), vc:gi("vc",1,16) };
   p.win=Math.min(p.L,Math.max(1,g("win",25)));
   return p;
 }
 function readDisplay(){ return { cmap:$("cmap").value, dpS:$("dpS").value, dpN:$("dpN").checked, vbS:$("vbS").value, tile:Math.max(24,Math.min(220,g("tile",92))), pix:$("pix").checked, bfo:$("bfo").checked, bff:$("bff").checked, cap:$("cap").checked }; }
-function objName(p){ return p.obj==="atom"?"single atom":p.obj==="two"?`two atoms, ${fmt(p.sep)} Å apart at ${fmt(p.oang)}°`:p.obj==="duck"?"duck":(S.file?S.file.name:"no file"); }
+function objName(p){ return p.obj==="atom"?"single atom":p.obj==="two"?`two atoms, ${fmt(p.sep)} Å apart at ${fmt(p.oang)}°${p.zsep>0?`, 2nd ${fmt(p.zsep)} nm deeper`:""}`:p.obj==="duck"?"duck":p.obj==="ducks2"?`two ducks, 2nd flipped, ${fmt(p.dsep)} Å apart${p.oang?`, rotated ${fmt(p.oang)}°`:""}, ${fmt(p.zsep)} nm deeper`:(S.file?S.file.name:"no file"); }
 function caption(p){
   const A=p.A1?`, A1 = ${fmt(p.A1)} nm at ${fmt(p.A1a)}°`:"", C3=p.C3?`, C3 = ${fmt(p.C3)} µm`:"";
   return `${p.kV} kV, α = ${fmt(p.alpha)} mrad, C1 = ${fmt(p.C1)} nm${A}${C3}; object: ${objName(p)}, peak φ = ${fmt(p.phi)} rad (${p.model==="exp"?"exp(iφ)":"1 + iφ"}); ${p.N}×${p.N} grid, field of view ${fmt(p.L)} Å`;
@@ -509,12 +594,13 @@ function caption(p){
 async function run(){
   const token=++S.token, p=readParams(); S.p=p;
   const O=S.O=makeOptics(p.kV,p.alpha,p.C1,p.A1,p.A1a,p.C3), N=p.N, t0=performance.now();
-  const simKey=JSON.stringify([p.obj,p.sep,p.oang,p.fill,p.inv,p.phi,p.model,p.kV,p.alpha,p.C1,p.A1,p.A1a,p.C3,p.N,p.L,p.obj==="file"?S.fileId:0]);
+  const simKey=JSON.stringify([p.obj,p.sep,p.oang,p.fill,p.inv,p.phi,p.model,p.kV,p.alpha,p.C1,p.A1,p.A1a,p.C3,p.N,p.L,p.obj==="file"?S.fileId:0,p.zsep,p.dsep]);
   $("cstat").textContent="Computing…"; $("cprog").style.width="0%"; await sleep0(); if(token!==S.token) return;
   if(simKey!==S.simKey){
-    const shape=buildShape(p), sim=buildSim(N,p.L,O,shape,p.phi,p.model);
-    S.shape=shape; S.sim=sim; S.work={re:new Float64Array(N*N),im:new Float64Array(N*N)};
-    S.probeI=probeIntensity(sim,S.work); S.mean=meanDP(sim); S.simKey=simKey; S.dpKey=null; S.vbKey=null; S.dp=null; S.vb=null;
+    const [l1,l2]=buildLayers(p), dzA=p.zsep*10, shape=l2? Float64Array.from(l1,(v,i)=>v+l2[i]) : l1;
+    const sim=(l2&&dzA>1e-9)? buildSim(N,p.L,O,l1,p.phi,p.model,l2,dzA) : buildSim(N,p.L,O,shape,p.phi,p.model);
+    S.shape=shape; S.sim=sim; S.two=sim.two; S.work={re:new Float64Array(N*N),im:new Float64Array(N*N)};
+    S.probeI=probeIntensity(sim,S.work); S.mean=meanDP(sim,S.work); S.simKey=simKey; S.dpKey=null; S.vbKey=null; S.dp=null; S.vb=null;
   }
   const sim=S.sim, dx=sim.dx;
   const pl=probeLattice(N,dx,p.dr,p.dc,p.win), dl=detLattice(N,sim.KmaxPx,p.dwin,p.vr,p.vc);
@@ -522,6 +608,7 @@ async function run(){
   const needDp=dpKey!==S.dpKey, needVb=vbKey!==S.vbKey, total=(needDp?pl.pts.length:0)+(needVb?dl.pts.length:0); let done=0, last=performance.now();
   const yieldIf=async()=>{ if(performance.now()-last>40){ $("cprog").style.width=(100*done/Math.max(1,total)).toFixed(0)+"%"; await sleep0(); last=performance.now(); return token!==S.token; } return false; };
   S.lat={pl,dl}; updateInfo();
+  if(S.tab==="scan"){ $("cstat").textContent=""; scanScheduleAfterRun(); return; }
   if(needDp){
     const Dpx=dl.Dpx, tiles=[];
     for(const q of pl.pts){ tiles.push(dpAt(sim,q.px,q.py,Dpx,S.work)); done++; if(await yieldIf()) return; }
@@ -546,7 +633,7 @@ function updateInfo(){
   const warns=[];
   if(sim.KmaxPx<8) warns.push(`The aperture has only ${sim.KmaxPx.toFixed(1)} pixels in radius. Increase the field of view.`);
   if(sim.KmaxPx>p.N/4) warns.push(`The aperture radius (${sim.KmaxPx.toFixed(1)} px) exceeds N/4, so intensity images will alias. Reduce the field of view or raise the grid.`);
-  const ext = p.obj==="atom"?1.5 : p.obj==="two"?p.sep/2+1.5 : p.fill*p.L/2;
+  const ext = p.obj==="atom"?1.5 : p.obj==="two"?p.sep/2+1.5 : p.fill*p.L/2+(p.obj==="ducks2"?Math.abs(p.dsep)/2:0);
   if(ext+rp>p.L-ext) warns.push("The probe may reach the periodic image of the object. Increase the field of view or reduce the defocus.");
   $("gridInfo").innerHTML=`pixel ${(p.L/p.N).toFixed(3)} Å &nbsp; K<sub>max</sub> = ${sim.KmaxPx.toFixed(1)} detector pixels<br>detector pixel = ${dk.toFixed(4)} Å⁻¹ = ${(dk*O.lam*1e3).toFixed(3)} mrad`+warns.map(w=>`<br><span class="warn">${w}</span>`).join("");
   $("latInfo").innerHTML=`probe step ${(pl.step*sim.dx).toFixed(2)} Å<br>detector pitch ${dl.pitch} px = ${fmt(dl.pitch/sim.KmaxPx*U.f)} ${U.html}`;
@@ -599,11 +686,12 @@ function tableauFig(kind,disp){
   }
   return {w:Math.ceil(W0),h:Math.ceil(Ty+th+8),items,hits};
 }
-function axesPanel(items,x,y,P,E,U,img,title,fs,xlab,ylab,smooth){
+function axesPanel(items,x,y,P,E,U,img,title,fs,xlab,ylab,smooth,bare){
   const X=u=>x+(u+E)/(2*E)*P, Y=v=>y+(E-v)/(2*E)*P, tks=ticks(E,U,P,fs);
   items.push({t:"text",s:title,x:x+P/2,y:y-12,size:fs+1,anchor:"middle",bold:true});
   items.push({t:"img",src:img,x,y,w:P,h:P,smooth});
   items.push({t:"rect",x,y,w:P,h:P,stroke:"#333",lw:0.8});
+  if(bare) return {X,Y,clip:[x,y,P,P]};
   for(const tk of tks){ const px=X(tk.u), py=Y(tk.u);
     items.push({t:"line",pts:[[px,y+P],[px,y+P+4]],lw:0.8}); items.push({t:"text",s:tk.s,x:px,y:y+P+4+Math.round(fs*0.7),size:fs,anchor:"middle"});
     items.push({t:"line",pts:[[x-4,py],[x,py]],lw:0.8}); items.push({t:"text",s:tk.s,x:x-6,y:py,size:fs,anchor:"end"}); }
@@ -619,7 +707,7 @@ function guideFig(disp){
   const phi=new Float32Array(N*N); for(let iy=0;iy<N;iy++) for(let ix=0;ix<N;ix++) phi[(N-1-iy)*N+ix]=S.shape[iy*N+ix];
   let mx=0; for(const v of phi) if(v>mx) mx=v;
   const imO=mapCanvas(phi,N,N,0,mx||1,lt);
-  const x1=Lm, a=axesPanel(items,x1,top,P,p.L/2,UA,imO,"Object: phase φ(r)",fs,"x (Å)","y (Å)",true);
+  const x1=Lm, a=axesPanel(items,x1,top,P,p.L/2,UA,imO,(S.two?"Object: projected phase φ(r)":"Object: phase φ(r)"),fs,"x (Å)","y (Å)",true);
   const win=S.lat.pl, wh=win.Wpx*sim.dx/2, tl=a.X(-wh), tr=a.X(wh), tp=a.Y(wh), bt=a.Y(-wh);
   // probe positions: x at each centre, circle of the probe radius (same radius as the dashed circle in the probe panel)
   const rgO=Math.abs(p.C1)*10*O.a, rP=Math.max(2,rgO/p.L*P), xs=4;
@@ -637,7 +725,7 @@ function guideFig(disp){
   // detector map: mean diffraction pattern, log scale
   const Ek=Math.min(N/2-1,Math.ceil(2.5*sim.KmaxPx)), W=2*Ek+1, md=new Float32Array(W*W); let hi=-Infinity;
   for(let r=0;r<W;r++){ const iy=(Ek-r+N)%N; for(let c=0;c<W;c++){ const v=Math.log10(Math.max(1e-12,S.mean[iy*N+((c-Ek+N)%N)])); md[r*W+c]=v; if(v>hi) hi=v; } }
-  const E=(Ek+0.5)/sim.KmaxPx, x3=x2+P+gx, c3=axesPanel(items,x3,top,P,E,Uk,mapCanvas(md,W,W,hi-4,hi,lt),"Detector: mean pattern (log)",fs,`K_{f,x} (${Uk.lab})`,`K_{f,y} (${Uk.lab})`,true);
+  const E=(Ek+0.5)/sim.KmaxPx, x3=x2+P+gx, c3=axesPanel(items,x3,top,P,E,Uk,mapCanvas(md,W,W,hi-4,hi,lt),(S.two?"Detector: mean pattern (log, sampled)":"Detector: mean pattern (log)"),fs,`K_{f,x} (${Uk.lab})`,`K_{f,y} (${Uk.lab})`,true);
   items.push({t:"circle",cx:c3.X(0),cy:c3.Y(0),r:P/(2*E),stroke:"rgba(255,255,255,0.85)",lw:1,dash:[4,3],clip:c3.clip});
   const dw=Math.min(E,S.lat.dl.Dpx/sim.KmaxPx);
   items.push({t:"line",pts:[[c3.X(-dw),c3.Y(dw)],[c3.X(dw),c3.Y(dw)],[c3.X(dw),c3.Y(-dw)],[c3.X(-dw),c3.Y(-dw)],[c3.X(-dw),c3.Y(dw)]],stroke:"#2a78d6",lw:1.2,dash:[5,3],clip:c3.clip});
@@ -646,6 +734,7 @@ function guideFig(disp){
   return {w:x3+P+14,h:top+P+Math.round(fs*2.6)+6,items};
 }
 function renderAll(){
+  if(S.tab==="scan"){ if(S.sim){ scanCanvases(); scanDraw(); } return; }
   if(!S.sim||!S.lat) return; const disp=readDisplay();
   S.figG=guideFig(disp); S.figD=tableauFig("dp",disp); S.figV=tableauFig("vb",disp);
   const dpr=window.devicePixelRatio||1;
@@ -799,16 +888,195 @@ async function exportPDF(figs,name){
 }
 $("pdfAll").addEventListener("click",()=>exportPDF([S.figG,S.figD,S.figV],"4d_stem_tableaux.pdf"));
 
+// ---------------------------------------------------------------- scan movie tab
+// GIF89a writer (global palette from median cut, LZW, looping forever)
+function medianCut(hist,nColors){
+  const bins=[]; for(let i=0;i<32768;i++) if(hist[i]) bins.push(i);
+  const ch=(b,c)=> c===0? (b>>10)&31 : c===1? (b>>5)&31 : b&31;
+  let boxes=[{bins, n:bins.reduce((s,b)=>s+hist[b],0)}];
+  while(boxes.length<nColors){
+    let bi=-1, bs=0, bc=0;
+    boxes.forEach((bx,i)=>{ if(bx.bins.length<2) return; let mn=[31,31,31], mx=[0,0,0];
+      for(const b of bx.bins) for(let c=0;c<3;c++){ const v=ch(b,c); if(v<mn[c]) mn[c]=v; if(v>mx[c]) mx[c]=v; }
+      let r=0, rc=0; for(let c=0;c<3;c++) if(mx[c]-mn[c]>r){ r=mx[c]-mn[c]; rc=c; }
+      const score=r*Math.sqrt(bx.n); if(score>bs){ bs=score; bi=i; bc=rc; } });
+    if(bi<0) break;
+    const bx=boxes[bi], arr=bx.bins.slice().sort((a,b)=>ch(a,bc)-ch(b,bc)); let acc=0, cut=0; const half=bx.n/2;
+    for(let k=0;k<arr.length-1;k++){ acc+=hist[arr[k]]; cut=k+1; if(acc>=half) break; }
+    const a=arr.slice(0,cut), b=arr.slice(cut), na=a.reduce((s,x)=>s+hist[x],0);
+    boxes.splice(bi,1,{bins:a,n:na},{bins:b,n:bx.n-na});
+  }
+  const pal=new Uint8Array(768);
+  boxes.forEach((bx,i)=>{ let r=0,g=0,bl=0,n=0; for(const b of bx.bins){ const w=hist[b]; r+=w*((b>>10)&31); g+=w*((b>>5)&31); bl+=w*(b&31); n+=w; }
+    n=n||1; pal[3*i]=Math.round(r/n*255/31); pal[3*i+1]=Math.round(g/n*255/31); pal[3*i+2]=Math.round(bl/n*255/31); });
+  return pal;
+}
+function makeIndexer(pal){
+  const cache=new Int16Array(32768).fill(-1);
+  return b=>{ let v=cache[b]; if(v>=0) return v; const r=((b>>10)&31)*255/31, g=((b>>5)&31)*255/31, bl=(b&31)*255/31; let best=0, bd=1e18;
+    for(let i=0;i<256;i++){ const d=(pal[3*i]-r)**2+(pal[3*i+1]-g)**2+(pal[3*i+2]-bl)**2; if(d<bd){ bd=d; best=i; } }
+    return cache[b]=best; };
+}
+function lzwEncode(idx){
+  const minCode=8, clear=256, eoi=257, out=[]; let codeSize=9, next=258, buf=0, nb=0, dict=new Map();
+  const emit=c=>{ buf|=c<<nb; nb+=codeSize; while(nb>=8){ out.push(buf&255); buf>>>=8; nb-=8; } };
+  emit(clear); let prefix=idx[0];
+  for(let i=1;i<idx.length;i++){ const c=idx[i], key=(prefix<<8)|c, hit=dict.get(key);
+    if(hit!==undefined){ prefix=hit; continue; }
+    emit(prefix); if(next>=(1<<codeSize)&&codeSize<12) codeSize++;
+    if(next<4096){ dict.set(key,next++); } else { emit(clear); dict.clear(); codeSize=9; next=258; }
+    prefix=c; }
+  emit(prefix); if(next>=(1<<codeSize)&&codeSize<12) codeSize++; emit(eoi); if(nb>0) out.push(buf&255);
+  return Uint8Array.from(out);
+}
+function gifAssemble(w,h,pal,frameData,delayCs){
+  const parts=[], le=v=>[v&255,(v>>8)&255];
+  parts.push(Uint8Array.from([71,73,70,56,57,97,...le(w),...le(h),0xF7,0,0])); parts.push(pal);
+  parts.push(Uint8Array.from([0x21,0xFF,0x0B,...Array.from("NETSCAPE2.0",ch=>ch.charCodeAt(0)),3,1,0,0,0]));   // loop forever
+  for(const lz of frameData){
+    parts.push(Uint8Array.from([0x21,0xF9,4,0x04,...le(delayCs),0,0, 0x2C,0,0,0,0,...le(w),...le(h),0, 8]));
+    for(let o=0;o<lz.length;o+=255){ const n=Math.min(255,lz.length-o); parts.push(Uint8Array.from([n])); parts.push(lz.subarray(o,o+n)); }
+    parts.push(Uint8Array.from([0,]));
+  }
+  parts.push(Uint8Array.from([0x3B]));
+  return new Blob(parts,{type:"image/gif"});
+}
+
+// ---------------------------------------------------------------- scan state
+const SC = { n:40, dwell:100, x1:null, y1:null, x2:null, y2:null, userLine:false, frames:null, key:null, token:0, cur:0, playing:false, timer:0, geo:null, objImg:null, objKey:null, drag:false };
+function scanScheduleAfterRun(){ SC.objKey=null; SC.key=null; scanDefaults(); scanBuild(); }
+function scanDefaults(){ const L=S.p?S.p.L:40; if(!SC.userLine){ SC.x1=-0.2*L; SC.x2=0.2*L; SC.y1=0; SC.y2=0; } }
+function scanReadInputs(){
+  const L=S.p.L, h=L/2*0.999, cl=v=>Math.max(-h,Math.min(h,v)), gv=(id,d)=>{ const v=parseFloat($(id).value); return isFinite(v)?v:d; };
+  SC.x1=cl(gv("sx1",SC.x1)); SC.y1=cl(gv("sy1",SC.y1)); SC.x2=cl(gv("sx2",SC.x2)); SC.y2=cl(gv("sy2",SC.y2));
+  SC.n=Math.max(2,Math.min(300,Math.round(gv("sn",SC.n)))); SC.dwell=Math.max(20,gv("sdw",SC.dwell));
+}
+function scanWriteInputs(){ const f=v=>(+v.toFixed(2)); $("sx1").value=f(SC.x1); $("sy1").value=f(SC.y1); $("sx2").value=f(SC.x2); $("sy2").value=f(SC.y2); $("sn").value=SC.n; $("sdw").value=SC.dwell; }
+function scanPositions(){ const out=[]; for(let i=0;i<SC.n;i++){ const t=SC.n>1? i/(SC.n-1):0; out.push({x:SC.x1+t*(SC.x2-SC.x1), y:SC.y1+t*(SC.y2-SC.y1)}); } return out; }
+const SCAN_P=300;
+function scanCanvases(){ if(!SC.frames) return; const disp=readDisplay(); SC.frames.canv=dpCanvases({tiles:SC.frames.tiles,Wt:SC.frames.Wt},disp); }
+async function scanBuild(){
+  if(!S.sim||!S.p) return; scanReadInputs(); scanWriteInputs();
+  const token=++SC.token, p=S.p, sim=S.sim, N=sim.N, pos=scanPositions(), Dpx=Math.max(2,Math.min(N/2-1,Math.round(Math.max(0.3,parseFloat($("sdwin").value)||1.1)*sim.KmaxPx)));
+  const key=S.simKey+JSON.stringify([SC.x1,SC.y1,SC.x2,SC.y2,SC.n,Dpx]);
+  if(SC.frames&&SC.key===key){ scanCanvases(); scanDraw(); return; }
+  stopPlay(); SC.frames=null; scanDraw();
+  const tiles=[]; let last=performance.now();
+  for(let i=0;i<pos.length;i++){
+    tiles.push(dpAt(sim,N/2+pos[i].x/sim.dx,N/2+pos[i].y/sim.dx,Dpx,S.work));
+    if(performance.now()-last>60){ $("sstat").textContent=`Computing diffraction pattern ${i+1} of ${pos.length}…`; await sleep0(); last=performance.now(); if(token!==SC.token) return; }
+  }
+  SC.frames={pos,tiles,Dpx,Wt:2*Dpx+1}; SC.key=key; SC.cur=0; scanCanvases();
+  $("sstat").textContent=`${pos.length} diffraction patterns computed. Total movie time ${(pos.length*SC.dwell/1000).toFixed(2)} s.`;
+  $("sslider").max=pos.length-1; $("sslider").value=0; scanDraw(); startPlay();
+}
+let scanKickT=0; function scanKick(){ clearTimeout(scanKickT); scanKickT=setTimeout(scanBuild,200); }
+function scanObjImage(){
+  const sim=S.sim, N=sim.N, key=S.simKey+$("cmap").value; if(SC.objKey===key) return SC.objImg;
+  const phi=new Float32Array(N*N); let mx=0; for(let iy=0;iy<N;iy++) for(let ix=0;ix<N;ix++){ const v=S.shape[iy*N+ix]; phi[(N-1-iy)*N+ix]=v; if(v>mx) mx=v; }
+  SC.objImg=mapCanvas(phi,N,N,0,mx||1,lut($("cmap").value)); SC.objKey=key; return SC.objImg;
+}
+function scanFrame(i,disp){
+  const bare=!$("saxes").checked, p=S.p, sim=S.sim, O=S.O, N=sim.N, P=SCAN_P, fs=12, top=46, Lm=bare?14:52, gx=bare?24:62, items=[], Uk=unitInfo(O), UA={f:1,lab:"Å"}, F=SC.frames;
+  const k=F?Math.min(i,F.pos.length-1):0;
+  items.push({t:"text",s:F?`Probe position ${k+1} of ${F.pos.length}:  x = ${fmt(F.pos[k].x)} Å,  y = ${fmt(F.pos[k].y)} Å`:"Scan line (drag on the object to set it)",x:4,y:16,size:14,bold:true,anchor:"start"});
+  const x1=Lm, a=axesPanel(items,x1,top,P,p.L/2,UA,scanObjImage(),S.two?"Object: projected phase φ(r)":"Object: phase φ(r)",fs,"x (Å)","y (Å)",true,bare);
+  items.push({t:"line",pts:[[a.X(SC.x1),a.Y(SC.y1)],[a.X(SC.x2),a.Y(SC.y2)]],stroke:"#4fc3f7",lw:1.3,dash:[5,3],clip:a.clip});
+  const pos=F?F.pos:scanPositions(); for(const q of pos) items.push({t:"circle",cx:a.X(q.x),cy:a.Y(q.y),r:1.8,fill:"#ffffff",clip:a.clip});
+  items.push({t:"circle",cx:a.X(SC.x1),cy:a.Y(SC.y1),r:4,stroke:"#4fc3f7",lw:1.6,clip:a.clip});
+  if(F){ const q=F.pos[k], cx=a.X(q.x), cy=a.Y(q.y), rP=Math.max(2,Math.abs(p.C1)*10*O.a/p.L*P), s=5, col="#ff7a1a";
+    items.push({t:"circle",cx,cy,r:rP,stroke:col,lw:2,clip:a.clip});
+    items.push({t:"line",pts:[[cx-s,cy-s],[cx+s,cy+s]],stroke:col,lw:2,clip:a.clip}); items.push({t:"line",pts:[[cx-s,cy+s],[cx+s,cy-s]],stroke:col,lw:2,clip:a.clip}); }
+  const x2=x1+P+gx;
+  if(F&&F.canv){ const E=(F.Dpx+0.5)/sim.KmaxPx, c=axesPanel(items,x2,top,P,E,Uk,F.canv[k],"Diffraction pattern I(K_f)",fs,`K_{f,x} (${Uk.lab})`,`K_{f,y} (${Uk.lab})`,!disp.pix,bare);
+    if(disp.bfo) items.push({t:"circle",cx:c.X(0),cy:c.Y(0),r:P/(2*E),stroke:"rgba(255,255,255,0.85)",lw:1,dash:[4,3],clip:c.clip}); }
+  else { items.push({t:"rect",x:x2,y:top,w:P,h:P,fill:"#eeeeec"}); items.push({t:"rect",x:x2,y:top,w:P,h:P,stroke:"#333",lw:0.8}); items.push({t:"text",s:"computing…",x:x2+P/2,y:top+P/2,size:13,anchor:"middle",color:"#777"}); }
+  return {w:x2+P+14, h:top+P+(bare?10:Math.round(fs*2.6)+6), items, geo:{x:x1,y:top,P,E:p.L/2}};
+}
+function scanDraw(){
+  if(!S.sim||!S.p) return; const fig=scanFrame(SC.cur,readDisplay()); SC.geo=fig.geo; SC.figW=fig.w; drawFig(fig,$("cvScan"),window.devicePixelRatio||1);
+  if(SC.frames){ $("sslider").value=SC.cur; $("slab").textContent=`${SC.cur+1} / ${SC.frames.pos.length}`; }
+}
+function stopPlay(){ SC.playing=false; clearTimeout(SC.timer); $("splay").textContent="Play"; }
+function startPlay(){ if(!SC.frames) return; SC.playing=true; $("splay").textContent="Pause"; clearTimeout(SC.timer);
+  const step=()=>{ if(!SC.playing) return; SC.cur=(SC.cur+1)%SC.frames.pos.length; scanDraw(); SC.timer=setTimeout(step,SC.dwell); }; SC.timer=setTimeout(step,SC.dwell); }
+$("splay").addEventListener("click",()=>{ if(SC.playing) stopPlay(); else startPlay(); });
+$("sslider").addEventListener("input",()=>{ stopPlay(); SC.cur=+$("sslider").value; scanDraw(); });
+$("saxes").addEventListener("input",()=>scanDraw());
+["sx1","sy1","sx2","sy2","sn","sdw","sdwin"].forEach(id=>$(id).addEventListener("input",()=>{ if(id[1]==="x"||id[1]==="y") SC.userLine=true; scanReadInputsSoft(); scanKick(); }));
+function scanReadInputsSoft(){ SC.dwell=Math.max(20,parseFloat($("sdw").value)||SC.dwell); }
+// drawing the scan line on the object panel
+function scanMouse(e){ const cv=$("cvScan"), r=cv.getBoundingClientRect(), sc=SC.figW/r.width, g=SC.geo; if(!g) return null;
+  const px=(e.clientX-r.left)*sc, py=(e.clientY-r.top)*sc, h=g.E*0.999, cl=v=>Math.max(-h,Math.min(h,v));
+  return { inside:px>=g.x&&px<=g.x+g.P&&py>=g.y&&py<=g.y+g.P, x:cl((px-g.x)/g.P*2*g.E-g.E), y:cl(g.E-(py-g.y)/g.P*2*g.E) }; }
+$("cvScan").addEventListener("pointerdown",e=>{ const m=scanMouse(e); if(!m||!m.inside) return; stopPlay(); SC.drag=true; SC.userLine=true; $("cvScan").setPointerCapture(e.pointerId);
+  SC.x1=SC.x2=m.x; SC.y1=SC.y2=m.y; SC.frames=null; scanWriteInputs(); scanDraw(); });
+$("cvScan").addEventListener("pointermove",e=>{ const m=scanMouse(e); if(!m) return; $("cvScan").style.cursor=m.inside?"crosshair":"default"; if(!SC.drag) return;
+  SC.x2=m.x; SC.y2=m.y; scanWriteInputs(); scanDraw(); });
+const endDrag=e=>{ if(!SC.drag) return; SC.drag=false; if(Math.hypot(SC.x2-SC.x1,SC.y2-SC.y1)<1e-3){ SC.x2=SC.x1+0.5; } scanWriteInputs(); scanBuild(); };
+$("cvScan").addEventListener("pointerup",endDrag); $("cvScan").addEventListener("pointercancel",endDrag);
+
+// ---------------------------------------------------------------- export
+async function renderFrameCanvas(i,scale,disp){ const fig=scanFrame(i,disp), cv=document.createElement("canvas"); drawFig(fig,cv,scale); return cv; }
+async function exportGif(btn){
+  if(!SC.frames) return; const disp=readDisplay(), scale=+$("sscale").value, n=SC.frames.pos.length, was=SC.playing; stopPlay(); btn.disabled=true;
+  try{
+    const hist=new Uint32Array(32768); let w=0,h=0;
+    for(let i=0;i<n;i++){ const cv=await renderFrameCanvas(i,scale,disp); w=cv.width; h=cv.height; const d=cv.getContext("2d").getImageData(0,0,w,h).data;
+      for(let j=0;j<d.length;j+=4) hist[((d[j]>>3)<<10)|((d[j+1]>>3)<<5)|(d[j+2]>>3)]++;
+      $("sstat").textContent=`GIF: analysing colours, frame ${i+1} of ${n}…`; if(i%4===3) await sleep0(); }
+    const pal=medianCut(hist,256), ix=makeIndexer(pal), data=[];
+    for(let i=0;i<n;i++){ const cv=await renderFrameCanvas(i,scale,disp), d=cv.getContext("2d").getImageData(0,0,w,h).data, idx=new Uint8Array(w*h);
+      for(let j=0,k=0;j<d.length;j+=4,k++) idx[k]=ix(((d[j]>>3)<<10)|((d[j+1]>>3)<<5)|(d[j+2]>>3));
+      data.push(lzwEncode(idx)); $("sstat").textContent=`GIF: encoding frame ${i+1} of ${n}…`; if(i%2===1) await sleep0(); }
+    const blob=gifAssemble(w,h,pal,data,Math.max(2,Math.round(SC.dwell/10)));
+    $("sstat").textContent=`GIF ready: ${w} × ${h} px, ${n} frames, ${(blob.size/1024/1024).toFixed(2)} MB, loops continuously.`;
+    await saveFile("4dstem_scan.gif",blob,btn); btn.textContent="Save GIF";
+  }catch(err){ $("sstat").textContent="GIF export failed: "+(err&&err.message||err); }
+  btn.disabled=false; if(was) startPlay();
+}
+const VMIME={ webm:["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"], mp4:["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4"] };
+function vmime(k){ if(typeof MediaRecorder==="undefined") return null; return VMIME[k].find(m=>MediaRecorder.isTypeSupported(m))||null; }
+async function exportVideo(kind,btn){
+  if(!SC.frames) return; const mime=vmime(kind); if(!mime){ $("sstat").textContent=`This browser cannot record ${kind.toUpperCase()}. Try WebM, or convert the GIF or WebM with ffmpeg.`; return; }
+  const disp=readDisplay(), scale=+$("sscale").value, n=SC.frames.pos.length, was=SC.playing; stopPlay(); btn.disabled=true;
+  try{
+    const cv=document.createElement("canvas"), first=scanFrame(0,disp); drawFig(first,cv,scale);
+    const stream=cv.captureStream(), rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}), chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+    const done=new Promise(r=>{ rec.onstop=r; }), reps=Math.max(1,Math.ceil(3000/(n*SC.dwell)));
+    rec.start(); await new Promise(r=>setTimeout(r,100));
+    for(let r=0;r<reps;r++) for(let i=0;i<n;i++){ drawFig(scanFrame(i,disp),cv,scale); $("sstat").textContent=`Recording ${kind.toUpperCase()} in real time: pass ${r+1} of ${reps}, frame ${i+1} of ${n}…`; await new Promise(res=>setTimeout(res,SC.dwell)); }
+    drawFig(scanFrame(n-1,disp),cv,scale); await new Promise(r=>setTimeout(r,SC.dwell+100)); rec.stop(); await done;
+    const blob=new Blob(chunks,{type:mime.split(";")[0]});
+    $("sstat").textContent=`${kind.toUpperCase()} ready: ${(blob.size/1024/1024).toFixed(2)} MB, the scan repeated ${reps} time${reps>1?"s":""} (set your player to loop).`;
+    await saveFile("4dstem_scan."+kind,blob,btn); btn.textContent="Save "+kind.toUpperCase();
+  }catch(err){ $("sstat").textContent="Video export failed: "+(err&&err.message||err); }
+  btn.disabled=false; if(was) startPlay();
+}
+$("sgif").addEventListener("click",()=>exportGif($("sgif")));
+$("swebm").addEventListener("click",()=>exportVideo("webm",$("swebm")));
+$("smp4").addEventListener("click",()=>exportVideo("mp4",$("smp4")));
+if(!vmime("webm")) $("swebm").style.display="none"; if(!vmime("mp4")) $("smp4").style.display="none";
+
+// ---------------------------------------------------------------- tabs
+function setTab(t){
+  S.tab=t; $("tabT").style.display=t==="tab"?"":"none"; $("tabS").style.display=t==="scan"?"":"none";
+  $("tbT").classList.toggle("on",t==="tab"); $("tbS").classList.toggle("on",t==="scan");
+  document.querySelectorAll(".onlyT").forEach(e=>{ e.style.display=t==="tab"?"":"none"; });
+  if(t==="scan"){ scanDefaults(); scanWriteInputs(); if(S.sim) scanBuild(); } else { stopPlay(); run(); }
+}
+$("tbT").addEventListener("click",()=>setTab("tab")); $("tbS").addEventListener("click",()=>setTab("scan"));
+
 // ---------------------------------------------------------------- wiring
 function syncObjRows(){
   const k=$("obj").value, show=(id,on)=>{ $(id).style.display=on?"":"none"; };
-  show("rowSep",k==="two"); show("rowAng",k==="two"); show("rowFill",k==="duck"||k==="file"); show("rowInv",k==="file"); show("rowFile",k==="file"); show("fileInfo",k==="file"&&!!S.file);
+  show("rowSep",k==="two"); show("rowAng",k==="two"||k==="ducks2"); show("rowDepth",k==="two"||k==="ducks2"); show("rowDsep",k==="ducks2"); show("rowFill",k==="duck"||k==="ducks2"||k==="file"); show("rowInv",k==="file"); show("rowFile",k==="file"); show("fileInfo",k==="file"&&!!S.file);
 }
 const PRESETS={ focus:{C1:0,A1:0}, u5:{C1:-5,A1:0}, u10:{C1:-10,A1:0}, u30:{C1:-30,A1:0}, o10:{C1:10,A1:0}, astig:{C1:-10,A1:4,A1a:0} };
 $("preset").addEventListener("change",()=>{ const v=$("preset").value; if(!v) return; for(const [k,val] of Object.entries(PRESETS[v])) $(k).value=val; schedule(); });
 ["C1","A1","A1a"].forEach(id=>$(id).addEventListener("input",()=>{ $("preset").value=""; }));
 let tRun=0; function schedule(){ clearTimeout(tRun); tRun=setTimeout(run,150); }
-["obj","sep","oang","fill","inv","phi","model","kV","alpha","C1","A1","A1a","C3","N","L","dr","dc","win","dwin","vr","vc"].forEach(id=>$(id).addEventListener("input",()=>{ if(id==="obj") syncObjRows(); schedule(); }));
+["obj","sep","oang","fill","zsep","dsep","inv","phi","model","kV","alpha","C1","A1","A1a","C3","N","L","dr","dc","win","dwin","vr","vc"].forEach(id=>$(id).addEventListener("input",()=>{ if(id==="obj"){ syncObjRows(); $("zsep").value=$("obj").value==="ducks2"?5:0; } schedule(); }));
 ["cmap","dpS","dpN","vbS","tile","pix","bfo","bff","cap"].forEach(id=>$(id).addEventListener("input",()=>renderAll()));
 $("units").addEventListener("input",()=>{ if(S.sim){ updateInfo(); renderAll(); } });
 $("file").addEventListener("change",async e=>{ const f=e.target.files[0]; if(!f) return; try{ await loadFile(f); schedule(); }catch(err){ $("fileInfo").style.display=""; $("fileInfo").textContent="Could not read "+f.name+": "+(err&&err.message||err); } });
