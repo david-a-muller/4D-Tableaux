@@ -124,6 +124,12 @@ details.theory summary{font-weight:650;cursor:pointer}
     <div class="hint">The detector pixels span the same half-width as the diffraction tiles; the pitch is rounded to a whole number of pixels of the simulation grid.</div>
     <div class="info" id="latInfo"></div>
   </fieldset>
+  <fieldset class="onlyT">
+    <legend>Sinogram tableau (scan line × detector row)</legend>
+    <div class="row"><label for="sgr">Rows (scan lines)</label><input type="number" id="sgr" value="3" min="1" max="16" step="1"><span class="u"></span></div>
+    <div class="row"><label for="sgc">Columns (detector rows)</label><input type="number" id="sgc" value="3" min="1" max="16" step="1"><span class="u"></span></div>
+    <div class="hint">Uses the scan window and detector half-width of the diffraction tableau above.</div>
+  </fieldset>
   <fieldset>
     <legend>Display</legend>
     <div class="row"><label for="cmap">Colour map</label><select id="cmap"><option value="gray">Grey</option><option value="inferno" selected>Inferno</option><option value="viridis">Viridis</option></select></div>
@@ -169,7 +175,7 @@ details.theory summary{font-weight:650;cursor:pointer}
   <div id="tabT">
   <section class="card" id="secGuide">
     <h2>Setup: object, probe and detector</h2>
-    <p class="sub">Each coloured circle and cross marks one probe position of the diffraction tableau and has the probe radius (the dashed circle in the probe panel); its colour is the border of the matching diffraction tile; orange circles on the detector map mark the pixels of the vBF tableau. The detector map is the diffraction pattern averaged over all probe positions. The dashed circle on the probe is the geometric defocus radius |C1|α.</p>
+    <p class="sub">Each coloured circle and cross marks one probe position of the diffraction tableau and has the probe radius (the dashed circle in the probe panel); its colour is the border of the matching diffraction tile; orange circles on the detector map mark the pixels of the vBF tableau. Magenta dashed lines mark the scan lines and detector rows of the sinogram tableau. The detector map is the diffraction pattern averaged over all probe positions. The dashed circle on the probe is the geometric defocus radius |C1|α.</p>
     <div class="status"><span id="cstat"></span> <span class="progress"><div id="cprog"></div></span></div>
     <div class="figbox"><canvas class="fig" id="cvGuide"></canvas></div>
     <div class="btns"><button data-exp="cvGuide" data-fmt="png">Export PNG</button><button data-exp="cvGuide" data-fmt="svg">Export SVG</button><button data-exp="cvGuide" data-fmt="pdf">Export PDF</button></div>
@@ -189,6 +195,13 @@ details.theory summary{font-weight:650;cursor:pointer}
     <div class="figbox"><canvas class="fig" id="cvVb"></canvas><div class="hl" id="hlVb"></div></div>
     <div class="btns"><button data-exp="cvVb" data-fmt="png">Export PNG</button><button data-exp="cvVb" data-fmt="svg">Export SVG</button><button data-exp="cvVb" data-fmt="pdf">Export PDF</button></div>
   </section>
+
+  <section class="card" id="secSg">
+    <h2>Sinogram tableau — <span class="v">I</span>(<span class="v">K</span><sub>f,x</sub>, <span class="v">R</span><sub>x</sub>) at each scan line <span class="v">R</span><sub>y</sub> and detector row <span class="v">K</span><sub>f,y</sub></h2>
+    <p class="sub">A third way to slice the 4D data. Each tile is a position–angle section: the line of scan positions along x at a fixed y (vertical axis, up = +x) for every detector pixel along one detector row (horizontal axis). Rows of the tableau are scan lines (magenta dashed lines on the object in the setup panel), columns are detector rows (magenta lines on the detector map). A point object traces a straight line of slope −C1 in the small-angle limit, so the slope of each trajectory measures depth, and it vanishes at focus (Ma <i>et al.</i> 2026, Fig. 4).</p>
+    <div class="figbox"><canvas class="fig" id="cvSg"></canvas><div class="hl" id="hlSg"></div></div>
+    <div class="btns"><button data-exp="cvSg" data-fmt="png">Export PNG</button><button data-exp="cvSg" data-fmt="svg">Export SVG</button><button data-exp="cvSg" data-fmt="pdf">Export PDF</button></div>
+  </section>
   </div>
 
     </div>
@@ -202,6 +215,7 @@ details.theory summary{font-weight:650;cursor:pointer}
       <li><b>vBF tableau</b>: fixed <b>K</b><sub>f</sub>. Using the convolution form, Ψ(<b>K</b><sub>f</sub>; <b>R</b><sub>p</sub>) = ∫ A(−<b>Q</b>) t̃(<b>K</b><sub>f</sub> + <b>Q</b>) e<sup>+2πi<b>Q</b>·<b>R</b><sub>p</sub></sup> d<b>Q</b>, so the whole image over all <b>R</b><sub>p</sub> comes from one inverse FFT per detector pixel. The two routes are exact and agree to rounding error, which is checked in the test script supplied with the source.</li>
       <li><b>Link to C3P-0</b>: for t = 1 + iφ, the Fourier transform of a vBF tile over <b>R</b><sub>p</sub> is |A(<b>K</b><sub>f</sub>)|²δ(<b>Q</b><sub>p</sub>) + φ̃(<b>Q</b><sub>p</sub>) T(<b>K</b><sub>f</sub>, <b>Q</b><sub>p</sub>), with the T plotted in the vBF slices of C3P-0. This simulation reproduces that to first order in φ, sign conventions included, so a tile's contrast is the object filtered by one slice of T. Strong objects add the higher-order terms that C3P-0 omits.</li>
     </ul>
+    <p><b>Sinogram tableau.</b> Fixing a detector row K<sub>f,y</sub> and a scan line R<sub>y</sub> leaves a two-dimensional section I(K<sub>f,x</sub>, R<sub>x</sub>) of the 4D data. This is the position–angle sinogram of Ma <i>et al.</i> (2026), Fig. 4, obtained without tilting the specimen because detector angle plays the role of beam tilt. For a point object at R<sub>0</sub> the geometric rays give R<sub>x</sub> = R<sub>0</sub> − C1 θ<sub>x</sub> with θ<sub>x</sub> = λK<sub>f,x</sub> (the defocus-only trajectory of that paper, with our C1 playing the role of their Δf), so the line is horizontal at focus and its slope changes sign through focus. Tiles are built from the same one-FFT-per-detector-pixel vBF images as the vBF tableau, taking the chosen row of each. The scan-position axis spans the scan window, and the detector axis spans the detector half-width.</p>
     <p><b>Two layers at different depth.</b> For "Two atoms" with a depth above zero, or for "Two ducks", the second object lies that depth downstream of the first, with the probe focus C1 defined at the first. The wave leaving the first layer is propagated by the Fresnel factor exp(−iπλΔz|<b>K</b>|²) (the same sign convention as the C1 term of χ) before it meets the second. Diffraction tiles follow this directly. Each vBF tile needs three FFTs instead of one, because Ψ(<b>K</b><sub>f</sub>; <b>R</b><sub>p</sub>) = ∫ t<sub>1</sub>(<b>r</b>) F<sub>K</sub>(<b>r</b>) P(<b>r</b> − <b>R</b><sub>p</sub>) d<b>r</b> with F<sub>K</sub> the second layer's phase-modulated transmission propagated by Δz. The two routes agree to rounding error, and a depth of zero reproduces the one-layer object. The mean pattern in the detector panel has no closed form here, so it is averaged over an 8 × 8 grid of probe positions. The second duck is the first mirrored left to right, and the two are placed the chosen distance apart (centre to centre, along x; a negative value swaps their sides), so with zero distance they overlap into a two-headed duck. The in-plane rotation turns the whole pair, counter-clockwise, about the centre of the field of view. The object panel shows the projected (summed) phase.</p>
     <p><b>Scan movie.</b> The Scan movie tab uses the same object, probe and grid. The probe is stepped along the line you draw, at equally spaced positions that are not snapped to pixels (the probe is shifted by an exact Fourier phase ramp), and the diffraction pattern is computed at each one exactly as in the diffraction tableau. The detector window is cropped to the chosen half-width. Each animation frame shows the probe outline |C1|α on the object and the current pattern, and the movie loops. The GIF is written by the page itself (one shared 256-colour palette, endless loop, delay = dwell time rounded to 10 ms, minimum 20 ms). WebM and MP4 are recorded in real time from the same frames by the browser's media recorder, so which of them are offered depends on the browser.</p>
     <p><b>Numerics.</b> The object lives on a periodic N × N grid of field of view L, with the object centred at (0, 0). Make sure the probe, whose geometric radius is about |C1|α plus the diffraction limit, fits well inside L, or its periodic images will overlap. The aperture should be sampled by at least ~8 pixels in radius (K<sub>max</sub>L ≥ 8) and K<sub>max</sub>L ≤ N/4, so that the intensity images are not aliased. The aperture edge is a one-pixel linear ramp. Probe positions snap to the nearest grid pixel. The vBF detector pixels are a lattice of the simulation's detector pixels, with a pitch rounded to a whole number of them (an even number if the tableau has an even number of rows or columns, so the lattice stays symmetric about <b>K</b><sub>f</sub> = 0).</p>
@@ -425,6 +439,14 @@ function detLattice(N,KmaxPx,Dkmax,nr,nc){
   const pts=[]; for(let r=0;r<nr;r++) for(let c=0;c<nc;c++) pts.push({r,c,mx:Math.round((c-(nc-1)/2)*p),my:Math.round(((nr-1)/2-r)*p)});
   return {pts,Dpx,pitch:p};
 }
+// Sinogram tableau lattices: scan lines R_y (rows, top = +y) and detector rows K_y (columns), in pixels of the simulation grid.
+// Each tile is a position-angle section I(K_x, R_x) of the 4D data at fixed (K_y, R_y) (Ma et al. 2026, Fig. 4).
+function sgLattice(N,dx,KmaxPx,win,dwin,nr,nc){
+  const Wpx=Math.max(4,Math.round(win/dx)), Wc=Math.min(N,Wpx), x0=Math.max(0,N/2-Math.floor(Wc/2)), Dpx=Math.max(2,Math.min(N/2-1,Math.round(dwin*KmaxPx)));
+  const ry=[], ky=[], sy=Wc/nr; for(let r=0;r<nr;r++) ry.push(Math.round(((nr-1)/2-r)*sy));
+  let p=Math.max(1,Math.round(2*Dpx/nc)); if(nc%2===0&&p%2===1) p+=1; for(let c=0;c<nc;c++) ky.push(Math.round((c-(nc-1)/2)*p));
+  return {Wc,x0,Dpx,ry,ky,pitch:p};
+}
 // ================================================================ END CORE
 
 // ================================================================ UI
@@ -579,7 +601,7 @@ const gi=(id,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(g(id,lo))));
 function readParams(){
   const p={ obj:$("obj").value, sep:Math.max(0.1,g("sep",1.2)), oang:g("oang",0), fill:Math.min(1,Math.max(0.1,g("fill",0.8))), inv:$("inv").checked, dsep:g("dsep",0), zsep:Math.max(0,g("zsep",0)), phi:Math.max(0,g("phi",0.6)), model:$("model").value,
     kV:Math.max(10,g("kV",300)), alpha:Math.max(0.5,g("alpha",21.4)), C1:g("C1",0), A1:g("A1",0), A1a:g("A1a",0), C3:g("C3",0),
-    N:+$("N").value, L:Math.max(2,g("L",12.8)), dr:gi("dr",1,16), dc:gi("dc",1,16), dwin:Math.max(0.3,g("dwin",1.5)), vr:gi("vr",1,16), vc:gi("vc",1,16) };
+    N:+$("N").value, L:Math.max(2,g("L",12.8)), dr:gi("dr",1,16), dc:gi("dc",1,16), dwin:Math.max(0.3,g("dwin",1.5)), vr:gi("vr",1,16), vc:gi("vc",1,16), sr:gi("sgr",1,16), sc:gi("sgc",1,16) };
   p.win=Math.min(p.L,Math.max(1,g("win",25)));
   return p;
 }
@@ -600,14 +622,15 @@ async function run(){
     const [l1,l2]=buildLayers(p), dzA=p.zsep*10, shape=l2? Float64Array.from(l1,(v,i)=>v+l2[i]) : l1;
     const sim=(l2&&dzA>1e-9)? buildSim(N,p.L,O,l1,p.phi,p.model,l2,dzA) : buildSim(N,p.L,O,shape,p.phi,p.model);
     S.shape=shape; S.sim=sim; S.two=sim.two; S.work={re:new Float64Array(N*N),im:new Float64Array(N*N)};
-    S.probeI=probeIntensity(sim,S.work); S.mean=meanDP(sim,S.work); S.simKey=simKey; S.dpKey=null; S.vbKey=null; S.dp=null; S.vb=null;
+    S.probeI=probeIntensity(sim,S.work); S.mean=meanDP(sim,S.work); S.simKey=simKey; S.dpKey=null; S.vbKey=null; S.sgKey=null; S.dp=null; S.vb=null; S.sg=null;
   }
   const sim=S.sim, dx=sim.dx;
   const pl=probeLattice(N,dx,p.dr,p.dc,p.win), dl=detLattice(N,sim.KmaxPx,p.dwin,p.vr,p.vc);
   const dpKey=simKey+JSON.stringify([p.dr,p.dc,p.win,p.dwin]), vbKey=simKey+JSON.stringify([p.vr,p.vc,p.win,p.dwin]);
-  const needDp=dpKey!==S.dpKey, needVb=vbKey!==S.vbKey, total=(needDp?pl.pts.length:0)+(needVb?dl.pts.length:0); let done=0, last=performance.now();
+  const sgl=sgLattice(N,dx,sim.KmaxPx,p.win,p.dwin,p.sr,p.sc), sgKey=simKey+JSON.stringify([p.sr,p.sc,p.win,p.dwin]);
+  const needDp=dpKey!==S.dpKey, needVb=vbKey!==S.vbKey, needSg=sgKey!==S.sgKey, total=(needDp?pl.pts.length:0)+(needVb?dl.pts.length:0)+(needSg?p.sc*(2*sgl.Dpx+1):0); let done=0, last=performance.now();
   const yieldIf=async()=>{ if(performance.now()-last>40){ $("cprog").style.width=(100*done/Math.max(1,total)).toFixed(0)+"%"; await sleep0(); last=performance.now(); return token!==S.token; } return false; };
-  S.lat={pl,dl}; updateInfo();
+  S.lat={pl,dl,sg:sgl}; updateInfo();
   if(S.tab==="scan"){ $("cstat").textContent=""; scanScheduleAfterRun(); return; }
   if(needDp){
     const Dpx=dl.Dpx, tiles=[];
@@ -622,9 +645,18 @@ async function run(){
       tiles.push(out); done++; if(await yieldIf()) return; }
     S.vb={lat:dl,nr:p.vr,nc:p.vc,Wc,x0,tiles}; S.vbKey=vbKey;
   }
+  if(needSg){
+    const g=sgl, W=2*g.Dpx+1, tiles=[]; for(let i=0;i<p.sr*p.sc;i++) tiles.push(new Float32Array(g.Wc*W));
+    renderAll(); await sleep0(); if(token!==S.token) return;
+    for(let ci=0;ci<p.sc;ci++) for(let c=0;c<W;c++){
+      const full=vbfAt(sim,(c-g.Dpx+N)%N,(g.ky[ci]+N)%N,S.work);
+      for(let r=0;r<p.sr;r++){ const iy=Math.min(N-1,Math.max(0,N/2+g.ry[r])), t=tiles[r*p.sc+ci], base=iy*N+g.x0; for(let rr=0;rr<g.Wc;rr++) t[rr*W+c]=full[base+g.Wc-1-rr]; }
+      done++; if(await yieldIf()) return; }
+    S.sg={lat:g,nr:p.sr,nc:p.sc,Dpx:g.Dpx,W,Wc:g.Wc,x0:g.x0,tiles}; S.sgKey=sgKey;
+  }
   $("cprog").style.width="100%";
   const el=(performance.now()-t0)/1000;
-  $("cstat").textContent=`${p.dr*p.dc} diffraction patterns and ${p.vr*p.vc} vBF images computed on a ${N}×${N} grid in ${el.toFixed(el<10?2:1)} s.`;
+  $("cstat").textContent=`${p.dr*p.dc} diffraction patterns, ${p.vr*p.vc} vBF images and ${p.sr*p.sc} sinograms computed on a ${N}×${N} grid in ${el.toFixed(el<10?2:1)} s.`;
   renderAll();
 }
 function updateInfo(){
@@ -647,11 +679,11 @@ function dpCanvases(D,disp){
   return tr.map(t=>{ let hi=gmax; if(disp.dpN){ hi=-Infinity; for(const v of t) if(v>hi) hi=v; } const lo=disp.dpS==="log"?hi-4:0; return mapCanvas(t,W,W,lo,hi,lt); });
 }
 function vbCanvases(V,disp){
-  const W=V.Wc, lt=lut(disp.cmap), dv=lut("div");
-  if(disp.vbS==="common"){ let m=0; for(const t of V.tiles) for(const v of t) if(v>m) m=v; return V.tiles.map(t=>mapCanvas(t,W,W,0,m,lt)); }
+  const W=V.W||V.Wc, H=V.Wc, lt=lut(disp.cmap), dv=lut("div");
+  if(disp.vbS==="common"){ let m=0; for(const t of V.tiles) for(const v of t) if(v>m) m=v; return V.tiles.map(t=>mapCanvas(t,W,H,0,m,lt)); }
   return V.tiles.map(t=>{
-    if(disp.vbS==="div"){ let mean=0; for(const v of t) mean+=v; mean/=t.length; let m=0; for(const v of t) m=Math.max(m,Math.abs(v-mean)); const o=new Float32Array(t.length), s=m>0?0.5/m:0; for(let i=0;i<t.length;i++) o[i]=0.5+(t[i]-mean)*s; return mapCanvas(o,W,W,0,1,dv); }
-    let lo=Infinity,hi=-Infinity; for(const v of t){ if(v<lo) lo=v; if(v>hi) hi=v; } return mapCanvas(t,W,W,lo,hi,lt); });
+    if(disp.vbS==="div"){ let mean=0; for(const v of t) mean+=v; mean/=t.length; let m=0; for(const v of t) m=Math.max(m,Math.abs(v-mean)); const o=new Float32Array(t.length), s=m>0?0.5/m:0; for(let i=0;i<t.length;i++) o[i]=0.5+(t[i]-mean)*s; return mapCanvas(o,W,H,0,1,dv); }
+    let lo=Infinity,hi=-Infinity; for(const v of t){ if(v<lo) lo=v; if(v>hi) hi=v; } return mapCanvas(t,W,H,lo,hi,lt); });
 }
 
 // ---------------------------------------------------------------- figures
@@ -682,6 +714,35 @@ function tableauFig(kind,disp){
     if(kind==="vb"&&disp.bff&&Math.hypot(pts[idx].mx,pts[idx].my)<=sim.KmaxPx+1e-9){ stroke="#2a78d6"; lwid=2; }
     items.push({t:"rect",x,y,w:T,h:T,stroke,lw:lwid});
     if(kind==="dp"&&disp.bfo) items.push({t:"circle",cx:x+T/2,cy:y+T/2,r:sim.KmaxPx/D.Wt*T,stroke:"rgba(255,255,255,0.75)",lw:0.9,dash:[3,2],clip:[x,y,T,T]});
+    hits.push({x,y,w:T,h:T,idx});
+  }
+  return {w:Math.ceil(W0),h:Math.ceil(Ty+th+8),items,hits};
+}
+function sinoFig(disp){
+  const p=S.p, sim=S.sim, O=S.O, U=unitInfo(O), G=S.sg; if(!G||!sim) return null;
+  const T=Math.round(disp.tile), gap=3, fs=12, nr=G.nr, nc=G.nc, imgs=vbCanvases(G,disp), g=G.lat;
+  const colVals=g.ky.map(k=>fmt(k/sim.KmaxPx*U.f)), rowVals=g.ry.map(y=>fmt(y*sim.dx));
+  mctx.font=`${fs}px ${FONT}`; const lw=Math.max(...rowVals.map(s=>mctx.measureText(s).width)), cw=Math.max(...colVals.map(s=>mctx.measureText(s).width));
+  const Lm=Math.round(24+lw+8), stride=Math.max(1,Math.ceil((cw+6)/(T+gap)));
+  let yy=14; const items=[], W0=Math.max(Lm+nc*(T+gap)-gap+8,300);
+  const wrap=(s,font,maxW)=>{ mctx.font=font; const out=[]; let cur=""; for(const w of s.split(" ")){ const t=cur?cur+" "+w:w; if(cur&&mctx.measureText(t.replace(/[_^{}]/g,"")).width>maxW){ out.push(cur); cur=w; } else cur=t; } if(cur) out.push(cur); return out; };
+  wrap("Sinogram tableau: I(K_{f,x}, R_x) at each scan line R_y and detector row K_{f,y}",`bold 14px ${FONT}`,W0-8).forEach((ln,i)=>{ if(i){ yy+=17; } items.push({t:"text",s:ln,x:4,y:yy,size:14,bold:true,anchor:"start"}); });
+  const Ek=(G.Dpx+0.5)/sim.KmaxPx*U.f, Rh=G.Wc*sim.dx/2;
+  const lines=[]; if(disp.cap) lines.push(caption(p));
+  lines.push(`Each tile: horizontal axis K_{f,x} from ${fmt(-Ek)} to ${fmt(Ek)} ${U.lab}, vertical axis scan position x from ${fmt(-Rh)} to ${fmt(Rh)} Å (up = +x)`);
+  yy+=3; lines.forEach(s=>wrap(s,`11px ${FONT}`,W0-8).forEach(ln=>{ yy+=14; items.push({t:"text",s:ln,x:4,y:yy,size:11,color:"#555",anchor:"start"}); })); yy+=4;
+  const axY=yy+22, labY=axY+16, Ty=labY+12, tw=nc*(T+gap)-gap, th=nr*(T+gap)-gap;
+  items.push({t:"text",s:`detector row K_{f,y} (${U.lab})`,x:Lm+tw/2,y:axY,size:fs+1,anchor:"middle"});
+  items.push({t:"text",s:"scan line y (Å)",x:11,y:Ty+th/2,size:fs+1,anchor:"middle",rot:-90});
+  const hits=[];
+  for(let c=0;c<nc;c++) if(c%stride===0) items.push({t:"text",s:colVals[c],x:Lm+c*(T+gap)+T/2,y:labY,size:fs,anchor:"middle"});
+  for(let r=0;r<nr;r++) items.push({t:"text",s:rowVals[r],x:Lm-5,y:Ty+r*(T+gap)+T/2,size:fs,anchor:"end"});
+  for(let r=0;r<nr;r++) for(let c=0;c<nc;c++){
+    const idx=r*nc+c, x=Lm+c*(T+gap), y=Ty+r*(T+gap), ky=g.ky[c], inBF=Math.abs(ky)<=sim.KmaxPx+1e-9;
+    items.push({t:"img",src:imgs[idx],x,y,w:T,h:T,smooth:!disp.pix});
+    items.push({t:"rect",x,y,w:T,h:T,stroke:(disp.bff&&inBF)?"#2a78d6":"#333",lw:(disp.bff&&inBF)?2:0.8});
+    if(disp.bfo&&inBF){ const kb=Math.sqrt(Math.max(0,sim.KmaxPx*sim.KmaxPx-ky*ky)), W=G.W;
+      for(const s of [-1,1]){ const u=x+(s*kb+G.Dpx+0.5)/W*T; items.push({t:"line",pts:[[u,y],[u,y+T]],stroke:"rgba(255,255,255,0.75)",lw:0.9,dash:[3,2],clip:[x,y,T,T]}); } }
     hits.push({x,y,w:T,h:T,idx});
   }
   return {w:Math.ceil(W0),h:Math.ceil(Ty+th+8),items,hits};
@@ -718,6 +779,7 @@ function guideFig(disp){
     items.push({t:"line",pts:[[cx-s,cy+s],[cx+s,cy-s]],stroke:col,lw,clip:a.clip}); };
   win.pts.forEach((q,i)=>marker(q,probeColor(i,win.pts.length),1.8,xs,true));
   if(S.hl&&S.hl.kind==="dp"){ const q=win.pts[S.hl.idx]; if(q) marker(q,"#ff3b30",2.4,xs+1,true); }
+  { const wh2=win.Wpx*sim.dx/2; for(const oy of S.lat.sg.ry) items.push({t:"line",pts:[[a.X(-wh2),a.Y(oy*sim.dx)],[a.X(wh2),a.Y(oy*sim.dx)]],stroke:"#c2185b",lw:1,dash:[2,2],clip:a.clip}); }
   // probe
   const pr=new Float32Array(N*N); let pm=0; for(let iy=0;iy<N;iy++) for(let ix=0;ix<N;ix++){ const v=Math.sqrt(S.probeI[iy*N+ix]); pr[(N-1-iy)*N+ix]=v; if(v>pm) pm=v; }
   const x2=x1+P+gx, b=axesPanel(items,x2,top,P,p.L/2,UA,mapCanvas(pr,N,N,0,pm||1,lt),"Probe: |P(r)| at focus C1",fs,"x (Å)","y (Å)",true);
@@ -729,6 +791,7 @@ function guideFig(disp){
   items.push({t:"circle",cx:c3.X(0),cy:c3.Y(0),r:P/(2*E),stroke:"rgba(255,255,255,0.85)",lw:1,dash:[4,3],clip:c3.clip});
   const dw=Math.min(E,S.lat.dl.Dpx/sim.KmaxPx);
   items.push({t:"line",pts:[[c3.X(-dw),c3.Y(dw)],[c3.X(dw),c3.Y(dw)],[c3.X(dw),c3.Y(-dw)],[c3.X(-dw),c3.Y(-dw)],[c3.X(-dw),c3.Y(dw)]],stroke:"#2a78d6",lw:1.2,dash:[5,3],clip:c3.clip});
+  for(const kyp of S.lat.sg.ky) items.push({t:"line",pts:[[c3.X(-dw),c3.Y(kyp/sim.KmaxPx)],[c3.X(dw),c3.Y(kyp/sim.KmaxPx)]],stroke:"#c2185b",lw:1,dash:[2,2],clip:c3.clip});
   for(const q of S.lat.dl.pts) items.push({t:"circle",cx:c3.X(q.mx/sim.KmaxPx),cy:c3.Y(q.my/sim.KmaxPx),r:3,stroke:"#e0662a",lw:1.5,clip:c3.clip});
   if(S.hl&&S.hl.kind==="vb"){ const q=S.lat.dl.pts[S.hl.idx]; if(q) items.push({t:"circle",cx:c3.X(q.mx/sim.KmaxPx),cy:c3.Y(q.my/sim.KmaxPx),r:8,stroke:"#ff3b30",lw:2.2,clip:c3.clip}); }
   return {w:x3+P+14,h:top+P+Math.round(fs*2.6)+6,items};
@@ -736,11 +799,12 @@ function guideFig(disp){
 function renderAll(){
   if(S.tab==="scan"){ if(S.sim){ scanCanvases(); scanDraw(); } return; }
   if(!S.sim||!S.lat) return; const disp=readDisplay();
-  S.figG=guideFig(disp); S.figD=tableauFig("dp",disp); S.figV=tableauFig("vb",disp);
+  S.figG=guideFig(disp); S.figD=tableauFig("dp",disp); S.figV=tableauFig("vb",disp); S.figS=sinoFig(disp);
   const dpr=window.devicePixelRatio||1;
   if(S.figG) drawFig(S.figG,$("cvGuide"),dpr);
   if(S.figD) drawFig(S.figD,$("cvDp"),dpr);
   if(S.figV) drawFig(S.figV,$("cvVb"),dpr);
+  if(S.figS) drawFig(S.figS,$("cvSg"),dpr);
 }
 function redrawGuide(){ if(!S.sim||!S.lat) return; S.figG=guideFig(readDisplay()); if(S.figG) drawFig(S.figG,$("cvGuide"),window.devicePixelRatio||1); }
 
@@ -770,6 +834,20 @@ function hookTableau(cvId,hlId,kind){
   cv.addEventListener("mouseleave",()=>{ hideTip(); hl.style.display="none"; if(S.hl){ S.hl=null; redrawGuide(); } });
 }
 hookTableau("cvDp","hlDp","dp"); hookTableau("cvVb","hlVb","vb");
+function hookSino(){
+  const cv=$("cvSg"), hl=$("hlSg");
+  cv.addEventListener("mousemove",e=>{
+    const fig=S.figS, G=S.sg; if(!fig||!G||!S.sim) return;
+    const r=cv.getBoundingClientRect(), sc=fig.w/r.width, px=(e.clientX-r.left)*sc, py=(e.clientY-r.top)*sc, h=fig.hits.find(h=>px>=h.x&&px<h.x+h.w&&py>=h.y&&py<h.y+h.h);
+    if(!h){ hideTip(); setHL(hl,cv,fig,null); return; } setHL(hl,cv,fig,h);
+    const sim=S.sim, O=S.O, U=unitInfo(O), ri=Math.floor(h.idx/G.nc), ci=h.idx%G.nc, c=Math.min(G.W-1,Math.floor((px-h.x)/h.w*G.W)), rr=Math.min(G.Wc-1,Math.floor((py-h.y)/h.h*G.Wc)), v=G.tiles[h.idx][rr*G.W+c];
+    const kx=c-G.Dpx, ky=G.lat.ky[ci], Rx=(G.x0+G.Wc-1-rr-sim.N/2)*sim.dx;
+    showTip(e,`scan line y = ${fmt(G.lat.ry[ri]*sim.dx)} Å, R<sub>x</sub> = ${fmt(Rx)} Å<br>K<sub>f</sub> = (${fmt(kx/sim.KmaxPx*U.f)}, ${fmt(ky/sim.KmaxPx*U.f)}) ${U.html}${Math.hypot(kx,ky)<=sim.KmaxPx?" (bright field)":" (dark field)"}<br>I = ${(v*1e3).toPrecision(3)} × 10⁻³ of the probe dose`);
+  });
+  cv.addEventListener("mouseleave",()=>{ hideTip(); hl.style.display="none"; });
+}
+hookSino();
+
 
 // ---------------------------------------------------------------- export
 function openModal(title,hint,bodyEl,btns){ $("mTitle").textContent=title; $("mHint").innerHTML=hint; const b=$("mBody"); b.innerHTML=""; b.appendChild(bodyEl); const bb=$("mBtns"); bb.innerHTML=""; btns.forEach(x=>bb.appendChild(x)); $("modal").style.display="flex"; }
@@ -786,8 +864,8 @@ async function saveFile(name,data,btn){
     const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); }catch(e){}
 }
 function copyText(txt,btn){ (navigator.clipboard? navigator.clipboard.writeText(txt) : Promise.reject()).then(()=>{ btn.textContent="Copied"; },()=>{ btn.textContent="Copy failed: select the text instead"; }); }
-const FIGS = { cvGuide:()=>S.figG, cvDp:()=>S.figD, cvVb:()=>S.figV };
-const NAMES = { cvGuide:"tableaux_setup", cvDp:"tableau_diffraction", cvVb:"tableau_vBF" };
+const FIGS = { cvGuide:()=>S.figG, cvDp:()=>S.figD, cvVb:()=>S.figV, cvSg:()=>S.figS };
+const NAMES = { cvGuide:"tableaux_setup", cvDp:"tableau_diffraction", cvVb:"tableau_vBF", cvSg:"tableau_sinogram" };
 document.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",()=>{
   const fig=FIGS[b.dataset.exp](); if(!fig) return; const name=NAMES[b.dataset.exp];
   if(b.dataset.fmt==="pdf"){ exportPDF([fig],name+".pdf"); return; }
@@ -886,7 +964,7 @@ async function exportPDF(figs,name){
   let db; db=mkBtn("Download PDF",()=>saveFile(name,blob,db),true);
   openModal("PDF export","",info,[db]);
 }
-$("pdfAll").addEventListener("click",()=>exportPDF([S.figG,S.figD,S.figV],"4d_stem_tableaux.pdf"));
+$("pdfAll").addEventListener("click",()=>exportPDF([S.figG,S.figD,S.figV,S.figS],"4d_stem_tableaux.pdf"));
 
 // ---------------------------------------------------------------- scan movie tab
 // GIF89a writer (global palette from median cut, LZW, looping forever)
@@ -1076,7 +1154,7 @@ const PRESETS={ focus:{C1:0,A1:0}, u5:{C1:-5,A1:0}, u10:{C1:-10,A1:0}, u30:{C1:-
 $("preset").addEventListener("change",()=>{ const v=$("preset").value; if(!v) return; for(const [k,val] of Object.entries(PRESETS[v])) $(k).value=val; schedule(); });
 ["C1","A1","A1a"].forEach(id=>$(id).addEventListener("input",()=>{ $("preset").value=""; }));
 let tRun=0; function schedule(){ clearTimeout(tRun); tRun=setTimeout(run,150); }
-["obj","sep","oang","fill","zsep","dsep","inv","phi","model","kV","alpha","C1","A1","A1a","C3","N","L","dr","dc","win","dwin","vr","vc"].forEach(id=>$(id).addEventListener("input",()=>{ if(id==="obj"){ syncObjRows(); $("zsep").value=$("obj").value==="ducks2"?5:0; } schedule(); }));
+["obj","sep","oang","fill","zsep","dsep","inv","phi","model","kV","alpha","C1","A1","A1a","C3","N","L","dr","dc","win","dwin","vr","vc","sgr","sgc"].forEach(id=>$(id).addEventListener("input",()=>{ if(id==="obj"){ syncObjRows(); $("zsep").value=$("obj").value==="ducks2"?5:0; } schedule(); }));
 ["cmap","dpS","dpN","vbS","tile","pix","bfo","bff","cap"].forEach(id=>$(id).addEventListener("input",()=>renderAll()));
 $("units").addEventListener("input",()=>{ if(S.sim){ updateInfo(); renderAll(); } });
 $("file").addEventListener("change",async e=>{ const f=e.target.files[0]; if(!f) return; try{ await loadFile(f); schedule(); }catch(err){ $("fileInfo").style.display=""; $("fileInfo").textContent="Could not read "+f.name+": "+(err&&err.message||err); } });

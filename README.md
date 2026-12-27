@@ -7,7 +7,8 @@ Single-file web page (`index.html`, no dependencies) that simulates 4D-STEM data
 ## Tableaux tab
 
 - a **diffraction tableau**: the diffraction pattern at each of rows × columns probe positions;
-- a **vBF tableau**: the virtual bright-field image at each of rows × columns detector pixels.
+- a **vBF tableau**: the virtual bright-field image at each of rows × columns detector pixels;
+- a **sinogram tableau** (third way to slice the data, Ma et al. 2026, Fig. 4): each tile is I(K_x, R_x) for one scan line R_y (tableau row) and one detector row K_y (tableau column). Horizontal axis is K_x, vertical axis is the scan position x (up = +x). A point object traces a line R_x = R_0 − C1·θ_x (θ = λK_x), so the slope measures depth and vanishes at focus. It uses the scan window and detector half-width of the diffraction tableau; its own rows and columns are set under "Sinogram tableau". It needs one vBF image per detector pixel in each chosen detector row, so large settings are slower.
 
 The two tableaux sit side by side when the window is wide enough. A setup panel shows the object (with each probe position as a coloured circle of the probe radius |C1|α and a cross), the probe, and the mean detector pattern. Each circle's colour is the border colour of its diffraction tile. Hovering a tile reads out values and highlights the matching position in the setup panel.
 
@@ -39,7 +40,7 @@ Figures export as PNG, SVG and vector PDF.
 
 Optics and sign conventions follow C3P-0 (Krivanek aberrations, C1 > 0 overfocus, A = A_p exp(−iχ), y up in every panel). In the weak-phase limit the vBF tiles reproduce C3P-0's T(K_f, Q_p).
 
-Regression test: `node test_core.js index.html`. It checks that the diffraction and vBF routes agree (for one layer and for two layers at different depth), that each pattern sums to 1, that the mean pattern matches the average over probe positions, that depth → 0 reproduces the one-layer object, that the weak-phase tiles match C3P-0, and that the detector lattices are symmetric.
+Regression test: `node test_core.js index.html`. It checks that the diffraction and vBF routes agree (for one layer and for two layers at different depth), that each pattern sums to 1, that the mean pattern matches the average over probe positions, that depth → 0 reproduces the one-layer object, that the weak-phase tiles match C3P-0, that the sinogram trajectory follows R = −C1·θ, and that the detector lattices are symmetric.
 
 ## Hosting
 
