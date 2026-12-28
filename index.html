@@ -130,12 +130,22 @@ details.theory summary{font-weight:650;cursor:pointer}
     <div class="row"><label for="sgc">Columns (detector rows)</label><input type="number" id="sgc" value="3" min="1" max="16" step="1"><span class="u"></span></div>
     <div class="hint">Uses the scan window and detector half-width of the diffraction tableau above.</div>
   </fieldset>
+  <fieldset class="onlyT">
+    <legend>Q<sub>p</sub> tableau (spatial frequencies)</legend>
+    <div class="row"><label for="qr">Rows</label><input type="number" id="qr" value="3" min="1" max="16" step="1"><span class="u"></span></div>
+    <div class="row"><label for="qc">Columns</label><input type="number" id="qc" value="3" min="1" max="16" step="1"><span class="u"></span></div>
+    <div class="row"><label for="qwin">Q<sub>p</sub> half-width</label><input type="number" id="qwin" value="1.5" step="0.1" min="0.2" max="2.5"><span class="u">K<sub>max</sub></span></div>
+    <div class="hint">Each tile spans the detector half-width of the diffraction tableau. With the default 3 × 3 and 1.5 K<sub>max</sub> the Q<sub>p</sub> values are 0 and ±1 K<sub>max</sub> in x and y.</div>
+  </fieldset>
   <fieldset>
     <legend>Display</legend>
     <div class="row"><label for="cmap">Colour map</label><select id="cmap"><option value="gray">Grey</option><option value="inferno" selected>Inferno</option><option value="viridis">Viridis</option></select></div>
     <div class="row"><label for="dpS">Diffraction scale</label><select id="dpS"><option value="sqrt">√ intensity</option><option value="lin" selected>Linear</option><option value="log">Log, 4 decades</option></select></div>
     <div class="row"><label for="dpN">Normalise each pattern</label><input type="checkbox" id="dpN"><span class="u"></span></div>
     <div class="row"><label for="vbS">vBF scale</label><select id="vbS"><option value="tile">Each tile min–max</option><option value="div">Each tile, diverging about mean</option><option value="common" selected>Common, 0 to max</option></select></div>
+    <div class="row"><label for="ftS">Fourier-tableau scale</label><select id="ftS"><option value="sqrt">√ amplitude</option><option value="lin">Linear</option><option value="log" selected>Log, 3 decades</option></select></div>
+    <div class="row"><label for="ftO">Divide vBF FT by object spectrum</label><input type="checkbox" id="ftO" checked><span class="u"></span></div>
+    <div class="hint">The vBF option removes the object's own spectrum so that the overlap function shows by itself (single-layer objects).</div>
     <div class="row"><label for="tile">Tile size</label><input type="number" id="tile" value="92" step="4" min="24" max="220"><span class="u">px</span></div>
     <div class="row"><label for="units">K units</label><select id="units"><option value="kmax" selected>K<sub>max</sub></option><option value="mrad">mrad</option><option value="inv">Å⁻¹</option></select></div>
     <div class="row"><label for="pix">Pixelated tiles</label><input type="checkbox" id="pix"><span class="u"></span></div>
@@ -175,7 +185,7 @@ details.theory summary{font-weight:650;cursor:pointer}
   <div id="tabT">
   <section class="card" id="secGuide">
     <h2>Setup: object, probe and detector</h2>
-    <p class="sub">Each coloured circle and cross marks one probe position of the diffraction tableau and has the probe radius (the dashed circle in the probe panel); its colour is the border of the matching diffraction tile; orange circles on the detector map mark the pixels of the vBF tableau. Magenta dashed lines mark the scan lines and detector rows of the sinogram tableau. The detector map is the diffraction pattern averaged over all probe positions. The dashed circle on the probe is the geometric defocus radius |C1|α.</p>
+    <p class="sub">Each coloured circle and cross marks one probe position of the diffraction tableau and has the probe radius (the dashed circle in the probe panel); its colour is the border of the matching diffraction tile; orange crosses on the detector map mark the pixels of the vBF tableau. Magenta dashed lines mark the scan lines and detector rows of the sinogram tableau. The detector map is the diffraction pattern averaged over all probe positions. The dashed circle on the probe is the geometric defocus radius |C1|α.</p>
     <div class="status"><span id="cstat"></span> <span class="progress"><div id="cprog"></div></span></div>
     <div class="figbox"><canvas class="fig" id="cvGuide"></canvas></div>
     <div class="btns"><button data-exp="cvGuide" data-fmt="png">Export PNG</button><button data-exp="cvGuide" data-fmt="svg">Export SVG</button><button data-exp="cvGuide" data-fmt="pdf">Export PDF</button></div>
@@ -195,6 +205,26 @@ details.theory summary{font-weight:650;cursor:pointer}
     <div class="figbox"><canvas class="fig" id="cvVb"></canvas><div class="hl" id="hlVb"></div></div>
     <div class="btns"><button data-exp="cvVb" data-fmt="png">Export PNG</button><button data-exp="cvVb" data-fmt="svg">Export SVG</button><button data-exp="cvVb" data-fmt="pdf">Export PDF</button></div>
   </section>
+  </div>
+
+  <div class="pair">
+  <section class="card" id="secQm">
+    <h2>Q<sub>p</sub> tableau — |FT<sub>R<sub>p</sub></sub> <span class="v">I</span>|(<span class="v">K</span><sub>f</sub>) at each spatial frequency <span class="v">Q</span><sub>p</sub></h2>
+    <p class="sub">The 4D data transformed over the probe position, <span class="v">I</span>(<span class="v">K</span><sub>f</sub>, <span class="v">Q</span><sub>p</sub>), then sliced the other way: each tile is a map over the detector for one fixed <span class="v">Q</span><sub>p</sub>. For a weak object it is the object's spectrum at <span class="v">Q</span><sub>p</sub> times T(<span class="v">K</span><sub>f</sub>, <span class="v">Q</span><sub>p</sub>), so it is the same overlap function as in the vBF Fourier tableau, drawn the other way round: the lens-shaped regions where the bright-field disk overlaps a disk shifted by ±<span class="v">Q</span><sub>p</sub>, with the fringes that the aberrations put in them. The <span class="v">Q</span><sub>p</sub> = 0 term (the unscattered beam and the dose) is removed, as in the vBF Fourier tableau; for a weak object what remains of it is zero, since T(<span class="v">K</span><sub>f</sub>, 0) = 0. Both Fourier cards are slices of the same transformed data. Tick "Bright-field disk outline" to draw the apertures. Not available for two layers at different depth.</p>
+    <div class="figbox"><canvas class="fig" id="cvQm"></canvas><div class="hl" id="hlQm"></div></div>
+    <div class="btns"><button data-exp="cvQm" data-fmt="png">Export PNG</button><button data-exp="cvQm" data-fmt="svg">Export SVG</button><button data-exp="cvQm" data-fmt="pdf">Export PDF</button></div>
+  </section>
+
+  <section class="card" id="secVf">
+    <h2>Fourier transform of the vBF tableau — |FT<sub>R<sub>p</sub></sub> <span class="v">I</span>|(<span class="v">Q</span><sub>p</sub>) at each detector pixel <span class="v">K</span><sub>f</sub></h2>
+    <p class="sub">Each tile is the magnitude of the Fourier transform of a vBF tile above over the probe position, against the spatial frequency <span class="v">Q</span><sub>p</sub>. It is the overlap function of the aperture: for a weak object it is the object's transform multiplied by T(<span class="v">K</span><sub>f</sub>, <span class="v">Q</span><sub>p</sub>), which is non-zero where the aperture shifted by +<span class="v">K</span><sub>f</sub> or −<span class="v">K</span><sub>f</sub> overlaps the aperture, shaped by the aberrations. Tick "Bright-field disk outline" to draw those two shifted apertures. By default each tile is divided by the object's own spectrum (switch off in the sidebar), so what remains is the overlap function |T| alone; where the spectrum is almost zero the tile is left black. The <span class="v">Q</span><sub>p</sub> = 0 term is removed, and all tiles share one scale.</p>
+    <div class="figbox"><canvas class="fig" id="cvVf"></canvas><div class="hl" id="hlVf"></div></div>
+    <div class="btns"><button data-exp="cvVf" data-fmt="png">Export PNG</button><button data-exp="cvVf" data-fmt="svg">Export SVG</button><button data-exp="cvVf" data-fmt="pdf">Export PDF</button></div>
+  </section>
+  </div>
+
+  <div class="pair">
+
 
   <section class="card" id="secSg">
     <h2>Sinogram tableau — <span class="v">I</span>(<span class="v">K</span><sub>f,x</sub>, <span class="v">R</span><sub>x</sub>) at each scan line <span class="v">R</span><sub>y</sub> and detector row <span class="v">K</span><sub>f,y</sub></h2>
@@ -216,6 +246,7 @@ details.theory summary{font-weight:650;cursor:pointer}
       <li><b>Link to C3P-0</b>: for t = 1 + iφ, the Fourier transform of a vBF tile over <b>R</b><sub>p</sub> is |A(<b>K</b><sub>f</sub>)|²δ(<b>Q</b><sub>p</sub>) + φ̃(<b>Q</b><sub>p</sub>) T(<b>K</b><sub>f</sub>, <b>Q</b><sub>p</sub>), with the T plotted in the vBF slices of C3P-0. This simulation reproduces that to first order in φ, sign conventions included, so a tile's contrast is the object filtered by one slice of T. Strong objects add the higher-order terms that C3P-0 omits.</li>
     </ul>
     <p><b>Sinogram tableau.</b> Fixing a detector row K<sub>f,y</sub> and a scan line R<sub>y</sub> leaves a two-dimensional section I(K<sub>f,x</sub>, R<sub>x</sub>) of the 4D data. This is the position–angle sinogram of Ma <i>et al.</i> (2026), Fig. 4, obtained without tilting the specimen because detector angle plays the role of beam tilt. For a point object at R<sub>0</sub> the geometric rays give R<sub>x</sub> = R<sub>0</sub> − C1 θ<sub>x</sub> with θ<sub>x</sub> = λK<sub>f,x</sub> (the defocus-only trajectory of that paper, with our C1 playing the role of their Δf), so the line is horizontal at focus and its slope changes sign through focus. Tiles are built from the same one-FFT-per-detector-pixel vBF images as the vBF tableau, taking the chosen row of each. The scan-position axis spans the scan window, and the detector axis spans the detector half-width.</p>
+    <p><b>Fourier-transform tableaux.</b> The Fourier transform over <b>R</b><sub>p</sub> of the 4D data, I(<b>K</b><sub>f</sub>, <b>Q</b><sub>p</sub>), can be sliced two ways. At fixed <b>K</b><sub>f</sub> it is the transform of a vBF tile, shown in the first Fourier card against <b>Q</b><sub>p</sub>. For t = 1 + iφ it is φ̃(<b>Q</b><sub>p</sub>) T(<b>K</b><sub>f</sub>, <b>Q</b><sub>p</sub>) (plus the <b>Q</b><sub>p</sub> = 0 term, which is removed), the object's spectrum times the aperture overlap function of C3P-0, so a tile shows the aperture shifted by ±<b>K</b><sub>f</sub> overlapping the aperture. By default these tiles are divided by the transform of φ (where it exceeds 2% of its maximum; the display scale is set by the 99.9th percentile), which leaves |T| alone. For a strong object higher orders add to it. The whole periodic image is transformed, so tiles are not limited by the scan window. At fixed <b>Q</b><sub>p</sub> the same data is a map over the detector, the Q<sub>p</sub> tableau. With Ψ̃(<b>Q</b>′) = A(−<b>Q</b>′) t̃(<b>Q</b>′ + <b>K</b><sub>f</sub>), the transform of |Ψ|² over <b>R</b><sub>p</sub> is Σ Ψ̃(<b>Q</b>′ + <b>Q</b><sub>p</sub>) Ψ̃*(<b>Q</b>′), which is a two-dimensional convolution over <b>K</b><sub>f</sub> of t̃(<b>u</b> + <b>Q</b><sub>p</sub>) t̃*(<b>u</b>) with A(<b>w</b> − <b>Q</b><sub>p</sub>) A*(<b>w</b>). So each tile costs three FFTs, with no vBF image per detector pixel, and it agrees with the brute-force route to rounding error (checked in the test script). Tiles are drawn as |T|/max|A|² (divided by the object spectrum where that exceeds 0.01% of its maximum, otherwise left black), and the <b>Q</b><sub>p</sub> = 0 tile is blank, as in the vBF card, because T(<b>K</b><sub>f</sub>, 0) = 0 for a weak object and the rest of that term is just the unscattered beam; the same divisions apply. This route assumes one layer, so the Q<sub>p</sub> tableau is not available for two layers at different depth. Only magnitudes are drawn: the phase of these transforms carries the aberration phase of the overlap and is not shown.</p>
     <p><b>Two layers at different depth.</b> For "Two atoms" with a depth above zero, or for "Two ducks", the second object lies that depth downstream of the first, with the probe focus C1 defined at the first. The wave leaving the first layer is propagated by the Fresnel factor exp(−iπλΔz|<b>K</b>|²) (the same sign convention as the C1 term of χ) before it meets the second. Diffraction tiles follow this directly. Each vBF tile needs three FFTs instead of one, because Ψ(<b>K</b><sub>f</sub>; <b>R</b><sub>p</sub>) = ∫ t<sub>1</sub>(<b>r</b>) F<sub>K</sub>(<b>r</b>) P(<b>r</b> − <b>R</b><sub>p</sub>) d<b>r</b> with F<sub>K</sub> the second layer's phase-modulated transmission propagated by Δz. The two routes agree to rounding error, and a depth of zero reproduces the one-layer object. The mean pattern in the detector panel has no closed form here, so it is averaged over an 8 × 8 grid of probe positions. The second duck is the first mirrored left to right, and the two are placed the chosen distance apart (centre to centre, along x; a negative value swaps their sides), so with zero distance they overlap into a two-headed duck. The in-plane rotation turns the whole pair, counter-clockwise, about the centre of the field of view. The object panel shows the projected (summed) phase.</p>
     <p><b>Scan movie.</b> The Scan movie tab uses the same object, probe and grid. The probe is stepped along the line you draw, at equally spaced positions that are not snapped to pixels (the probe is shifted by an exact Fourier phase ramp), and the diffraction pattern is computed at each one exactly as in the diffraction tableau. The detector window is cropped to the chosen half-width. Each animation frame shows the probe outline |C1|α on the object and the current pattern, and the movie loops. The GIF is written by the page itself (one shared 256-colour palette, endless loop, delay = dwell time rounded to 10 ms, minimum 20 ms). WebM and MP4 are recorded in real time from the same frames by the browser's media recorder, so which of them are offered depends on the browser.</p>
     <p><b>Numerics.</b> The object lives on a periodic N × N grid of field of view L, with the object centred at (0, 0). Make sure the probe, whose geometric radius is about |C1|α plus the diffraction limit, fits well inside L, or its periodic images will overlap. The aperture should be sampled by at least ~8 pixels in radius (K<sub>max</sub>L ≥ 8) and K<sub>max</sub>L ≤ N/4, so that the intensity images are not aliased. The aperture edge is a one-pixel linear ramp. Probe positions snap to the nearest grid pixel. The vBF detector pixels are a lattice of the simulation's detector pixels, with a pitch rounded to a whole number of them (an even number if the tableau has an even number of rows or columns, so the lattice stays symmetric about <b>K</b><sub>f</sub> = 0).</p>
@@ -288,7 +319,7 @@ function buildSim(N,L,O,shape,phimax,model,shape2,dzA){
   const tr=new Float64Array(NN), ti=new Float64Array(NN);
   for(let i=0;i<NN;i++){ const p=phimax*shape[i]; if(model==="weak"){ tr[i]=1; ti[i]=p; } else { tr[i]=Math.cos(p); ti[i]=Math.sin(p); } }
   const Tr=Float64Array.from(tr), Ti=Float64Array.from(ti); fft.fft2(Tr,Ti,false);
-  const sim={ N,L,dx,O,Ar,Ai,tr,ti,Tr,Ti,KmaxPx,fft,wrap,two:false };
+  const sim={ N,L,dx,O,Ar,Ai,tr,ti,Tr,Ti,KmaxPx,fft,wrap,two:false,A0:sc*sc };
   if(shape2 && dzA>0){   // second layer dzA (Angstrom) downstream of the first; Fresnel propagator exp(-i pi lambda dz K^2), same sign convention as the C1 term of chi
     const t2r=new Float64Array(NN), t2i=new Float64Array(NN), Hr=new Float64Array(NN), Hi=new Float64Array(NN);
     for(let i=0;i<NN;i++){ const p=phimax*shape2[i]; if(model==="weak"){ t2r[i]=1; t2i[i]=p; } else { t2r[i]=Math.cos(p); t2i[i]=Math.sin(p); } }
@@ -318,15 +349,46 @@ function twoLayerTail(sim,re,im){
 }
 // Route 1: diffraction pattern at probe pixel (px,py), cropped to |u|,|v| <= D pixels. Returns Float32Array (2D+1)^2, top row = +ky.
 // Intensity normalised so that the full pattern sums to 1 for a pure phase object.
-function dpAt(sim,px,py,D,work){
+function dpPsi(sim,px,py,work){   // detector-plane wave Psi(Kf) for the probe at pixel (px,py), left in work.re/work.im (FFT order)
   const {N,tr,ti}=sim, NN=N*N, re=work.re, im=work.im;
   probeAt(sim,px,py,re,im);
   for(let i=0;i<NN;i++){ const a=re[i], b=im[i]; re[i]=a*tr[i]-b*ti[i]; im[i]=a*ti[i]+b*tr[i]; }
   sim.fft.fft2(re,im,false);
   if(sim.two) twoLayerTail(sim,re,im);
+}
+function dpAt(sim,px,py,D,work){
+  const N=sim.N, NN=N*N, re=work.re, im=work.im;
+  dpPsi(sim,px,py,work);
   const W=2*D+1, out=new Float32Array(W*W), f=1/NN;
   for(let r=0;r<W;r++){ const v=D-r, iy=(v+N)%N; for(let c=0;c<W;c++){ const u=c-D, ix=(u+N)%N, g=iy*N+ix; out[r*W+c]=(re[g]*re[g]+im[g]*im[g])*f; } }
   return out;
+}
+// FT over Rp of I(Kf,Rp), as a map over Kf, for ONE fixed Qp=(qx,qy) (integer pixels). Single-layer objects only.
+// With Psi~(Q') = A(-Q') T(Q'+Kf), FT_R|Psi|^2 (Q) = sum_Q' Psi~(Q'+Q) conj Psi~(Q'), which is the 2D circular convolution over Kf of
+// c_Q(u) = T(u+Q) conj T(u) with B_Q(w) = A(w-Q) conj A(w): three FFTs per Qp instead of one vBF image per detector pixel.
+// Returns the magnitude cropped to |Kf| <= D pixels (top row = +Ky), in the same units as ftMag of a vBF image.
+function qMap(sim,qx,qy,D,work,work2){
+  const {N,Ar,Ai,Tr,Ti,fft}=sim, NN=N*N, a=work.re, b=work.im, c=work2.re, d=work2.im;
+  for(let iy=0;iy<N;iy++){ const yq=((iy+qy)%N+N)%N, ym=((iy-qy)%N+N)%N; for(let ix=0;ix<N;ix++){ const g=iy*N+ix, gq=yq*N+(((ix+qx)%N+N)%N), gm=ym*N+(((ix-qx)%N+N)%N);
+    const tr=Tr[gq], ti=Ti[gq], ur=Tr[g], ui=Ti[g]; a[g]=tr*ur+ti*ui; b[g]=ti*ur-tr*ui;
+    const pr=Ar[gm], pi=Ai[gm], wr=Ar[g], wi=Ai[g]; c[g]=pr*wr+pi*wi; d[g]=pi*wr-pr*wi; } }
+  fft.fft2(a,b,false); fft.fft2(c,d,false);
+  for(let i=0;i<NN;i++){ const p=a[i]*c[i]-b[i]*d[i], q=a[i]*d[i]+b[i]*c[i]; a[i]=p; b[i]=q; }
+  fft.fft2(a,b,true);
+  const W=2*D+1, out=new Float32Array(W*W), f=1/(NN*NN*NN);
+  for(let r=0;r<W;r++){ const v=D-r, iy=(v+N)%N; for(let col=0;col<W;col++){ const u=col-D, g=iy*N+((u+N)%N); out[r*W+col]=Math.hypot(a[g],b[g])*f; } }
+  return out;
+}
+function cropMag(a,b,N,R){   // magnitude of a complex FFT-order array, cropped to |u|,|v| <= R, top row = +v, zero frequency set to 0
+  const W=2*R+1, out=new Float32Array(W*W);
+  for(let r=0;r<W;r++){ const v=R-r, iy=(v+N)%N; for(let c=0;c<W;c++){ const u=c-R, g=iy*N+((u+N)%N); out[r*W+c]=Math.hypot(a[g],b[g]); } }
+  out[R*W+R]=0; return out;
+}
+// Fourier transform over Rp of a vBF image (N*N, y up): its magnitude against Qp, cropped to |Qp| <= Q pixels, Qp = 0 removed. These are the overlap functions of the aperture.
+function ftMag(full,N,Q,work2){
+  const a=work2.re, b=work2.im, NN=N*N, f=1/NN; for(let i=0;i<NN;i++){ a[i]=full[i]; b[i]=0; }
+  getFFT(N).fft2(a,b,false); for(let i=0;i<NN;i++){ a[i]*=f; b[i]*=f; }
+  return cropMag(a,b,N,Q);
 }
 
 // Route 2: virtual bright-field image at detector pixel m_f=(mx,my) (integer, wrapped index), all probe positions.
@@ -601,11 +663,11 @@ const gi=(id,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(g(id,lo))));
 function readParams(){
   const p={ obj:$("obj").value, sep:Math.max(0.1,g("sep",1.2)), oang:g("oang",0), fill:Math.min(1,Math.max(0.1,g("fill",0.8))), inv:$("inv").checked, dsep:g("dsep",0), zsep:Math.max(0,g("zsep",0)), phi:Math.max(0,g("phi",0.6)), model:$("model").value,
     kV:Math.max(10,g("kV",300)), alpha:Math.max(0.5,g("alpha",21.4)), C1:g("C1",0), A1:g("A1",0), A1a:g("A1a",0), C3:g("C3",0),
-    N:+$("N").value, L:Math.max(2,g("L",12.8)), dr:gi("dr",1,16), dc:gi("dc",1,16), dwin:Math.max(0.3,g("dwin",1.5)), vr:gi("vr",1,16), vc:gi("vc",1,16), sr:gi("sgr",1,16), sc:gi("sgc",1,16) };
+    N:+$("N").value, L:Math.max(2,g("L",12.8)), dr:gi("dr",1,16), dc:gi("dc",1,16), dwin:Math.max(0.3,g("dwin",1.5)), vr:gi("vr",1,16), vc:gi("vc",1,16), sr:gi("sgr",1,16), sc:gi("sgc",1,16), qr:gi("qr",1,16), qc:gi("qc",1,16), qwin:Math.max(0.2,Math.min(2.5,g("qwin",1.5))) };
   p.win=Math.min(p.L,Math.max(1,g("win",25)));
   return p;
 }
-function readDisplay(){ return { cmap:$("cmap").value, dpS:$("dpS").value, dpN:$("dpN").checked, vbS:$("vbS").value, tile:Math.max(24,Math.min(220,g("tile",92))), pix:$("pix").checked, bfo:$("bfo").checked, bff:$("bff").checked, cap:$("cap").checked }; }
+function readDisplay(){ return { cmap:$("cmap").value, dpS:$("dpS").value, dpN:$("dpN").checked, vbS:$("vbS").value, tile:Math.max(24,Math.min(220,g("tile",92))), pix:$("pix").checked, bfo:$("bfo").checked, bff:$("bff").checked, cap:$("cap").checked, ftS:$("ftS").value, ftO:$("ftO").checked }; }
 function objName(p){ return p.obj==="atom"?"single atom":p.obj==="two"?`two atoms, ${fmt(p.sep)} Å apart at ${fmt(p.oang)}°${p.zsep>0?`, 2nd ${fmt(p.zsep)} nm deeper`:""}`:p.obj==="duck"?"duck":p.obj==="ducks2"?`two ducks, 2nd flipped, ${fmt(p.dsep)} Å apart${p.oang?`, rotated ${fmt(p.oang)}°`:""}, ${fmt(p.zsep)} nm deeper`:(S.file?S.file.name:"no file"); }
 function caption(p){
   const A=p.A1?`, A1 = ${fmt(p.A1)} nm at ${fmt(p.A1a)}°`:"", C3=p.C3?`, C3 = ${fmt(p.C3)} µm`:"";
@@ -621,14 +683,14 @@ async function run(){
   if(simKey!==S.simKey){
     const [l1,l2]=buildLayers(p), dzA=p.zsep*10, shape=l2? Float64Array.from(l1,(v,i)=>v+l2[i]) : l1;
     const sim=(l2&&dzA>1e-9)? buildSim(N,p.L,O,l1,p.phi,p.model,l2,dzA) : buildSim(N,p.L,O,shape,p.phi,p.model);
-    S.shape=shape; S.sim=sim; S.two=sim.two; S.work={re:new Float64Array(N*N),im:new Float64Array(N*N)};
-    S.probeI=probeIntensity(sim,S.work); S.mean=meanDP(sim,S.work); S.simKey=simKey; S.dpKey=null; S.vbKey=null; S.sgKey=null; S.dp=null; S.vb=null; S.sg=null;
+    S.shape=shape; S.sim=sim; S.two=sim.two; S.work={re:new Float64Array(N*N),im:new Float64Array(N*N)}; S.work2={re:new Float64Array(N*N),im:new Float64Array(N*N)};
+    S.probeI=probeIntensity(sim,S.work); S.mean=meanDP(sim,S.work); S.simKey=simKey; S.dpKey=null; S.vbKey=null; S.sgKey=null; S.qmKey=null; S.dp=null; S.vb=null; S.sg=null; S.qm=null;
   }
   const sim=S.sim, dx=sim.dx;
   const pl=probeLattice(N,dx,p.dr,p.dc,p.win), dl=detLattice(N,sim.KmaxPx,p.dwin,p.vr,p.vc);
   const dpKey=simKey+JSON.stringify([p.dr,p.dc,p.win,p.dwin]), vbKey=simKey+JSON.stringify([p.vr,p.vc,p.win,p.dwin]);
-  const sgl=sgLattice(N,dx,sim.KmaxPx,p.win,p.dwin,p.sr,p.sc), sgKey=simKey+JSON.stringify([p.sr,p.sc,p.win,p.dwin]);
-  const needDp=dpKey!==S.dpKey, needVb=vbKey!==S.vbKey, needSg=sgKey!==S.sgKey, total=(needDp?pl.pts.length:0)+(needVb?dl.pts.length:0)+(needSg?p.sc*(2*sgl.Dpx+1):0); let done=0, last=performance.now();
+  const sgl=sgLattice(N,dx,sim.KmaxPx,p.win,p.dwin,p.sr,p.sc), sgKey=simKey+JSON.stringify([p.sr,p.sc,p.win,p.dwin]), qmKey=simKey+JSON.stringify([p.qr,p.qc,p.qwin,p.dwin]);
+  const needDp=dpKey!==S.dpKey, needVb=vbKey!==S.vbKey, needSg=sgKey!==S.sgKey, needQm=qmKey!==S.qmKey, total=(needQm&&!sim.two?p.qr*p.qc:0)+(needDp?pl.pts.length:0)+(needVb?dl.pts.length:0)+(needSg?p.sc*(2*sgl.Dpx+1):0); let done=0, last=performance.now();
   const yieldIf=async()=>{ if(performance.now()-last>40){ $("cprog").style.width=(100*done/Math.max(1,total)).toFixed(0)+"%"; await sleep0(); last=performance.now(); return token!==S.token; } return false; };
   S.lat={pl,dl,sg:sgl}; updateInfo();
   if(S.tab==="scan"){ $("cstat").textContent=""; scanScheduleAfterRun(); return; }
@@ -639,11 +701,11 @@ async function run(){
     renderAll(); await sleep0(); if(token!==S.token) return;
   }
   if(needVb){
-    const Wc=Math.min(N,pl.Wpx), x0=Math.max(0,N/2-Math.floor(Wc/2)), tiles=[];
-    for(const q of dl.pts){ const full=vbfAt(sim,(q.mx+N)%N,(q.my+N)%N,S.work), out=new Float32Array(Wc*Wc), y1=x0+Wc;
+    const Wc=Math.min(N,pl.Wpx), x0=Math.max(0,N/2-Math.floor(Wc/2)), tiles=[], fts=[], Qm=Math.min(N/2-1,Math.round(2.5*sim.KmaxPx)), phiA=Float32Array.from(S.shape,v=>v*p.phi), spec=ftMag(phiA,N,Qm,S.work2);
+    for(const q of dl.pts){ const full=vbfAt(sim,(q.mx+N)%N,(q.my+N)%N,S.work), out=new Float32Array(Wc*Wc), y1=x0+Wc; fts.push(ftMag(full,N,Qm,S.work2));
       for(let r=0;r<Wc;r++){ const row=(y1-1-r)*N+x0; for(let c=0;c<Wc;c++) out[r*Wc+c]=full[row+c]; }
       tiles.push(out); done++; if(await yieldIf()) return; }
-    S.vb={lat:dl,nr:p.vr,nc:p.vc,Wc,x0,tiles}; S.vbKey=vbKey;
+    S.vb={lat:dl,nr:p.vr,nc:p.vc,Wc,x0,tiles,ft:fts,Qm,spec}; S.vbKey=vbKey;
   }
   if(needSg){
     const g=sgl, W=2*g.Dpx+1, tiles=[]; for(let i=0;i<p.sr*p.sc;i++) tiles.push(new Float32Array(g.Wc*W));
@@ -654,9 +716,14 @@ async function run(){
       done++; if(await yieldIf()) return; }
     S.sg={lat:g,nr:p.sr,nc:p.sc,Dpx:g.Dpx,W,Wc:g.Wc,x0:g.x0,tiles}; S.sgKey=sgKey;
   }
+  if(needQm){
+    const ql=detLattice(N,sim.KmaxPx,p.qwin,p.qr,p.qc), tiles=[]; await sleep0(); if(token!==S.token) return;
+    if(!sim.two) for(const q of ql.pts){ tiles.push(qMap(sim,q.mx,q.my,dl.Dpx,S.work,S.work2)); done++; if(await yieldIf()) return; }
+    S.qm={lat:ql,nr:p.qr,nc:p.qc,Dpx:dl.Dpx,Wt:2*dl.Dpx+1,tiles,two:sim.two}; S.qmKey=qmKey;
+  }
   $("cprog").style.width="100%";
   const el=(performance.now()-t0)/1000;
-  $("cstat").textContent=`${p.dr*p.dc} diffraction patterns, ${p.vr*p.vc} vBF images and ${p.sr*p.sc} sinograms computed on a ${N}×${N} grid in ${el.toFixed(el<10?2:1)} s.`;
+  $("cstat").textContent=`${p.dr*p.dc} diffraction patterns, ${p.vr*p.vc} vBF images and ${p.sr*p.sc} sinograms and ${p.qr*p.qc} Q_p maps computed on a ${N}×${N} grid in ${el.toFixed(el<10?2:1)} s.`;
   renderAll();
 }
 function updateInfo(){
@@ -686,23 +753,56 @@ function vbCanvases(V,disp){
     let lo=Infinity,hi=-Infinity; for(const v of t){ if(v<lo) lo=v; if(v>hi) hi=v; } return mapCanvas(t,W,H,lo,hi,lt); });
 }
 
+// Fourier tableaux: stored tiles are magnitudes cropped at the full range; show a central window, one common scale
+function ftHalf(kind,disp){   // half-width of the displayed window in pixels, and the stored half-width
+  const sim=S.sim, full=S.vb.Qm; return {h:Math.max(3,Math.min(full,Math.round(2.2*sim.KmaxPx))), full};
+}
+function ftCanvases(kind,disp){
+  const D=S.vb, {h,full}=ftHalf(kind,disp), Wf=2*full+1, W=2*h+1, lt=lut(disp.cmap), crops=D.ft.map(t=>{ const o=new Float32Array(W*W); for(let r=0;r<W;r++) for(let c=0;c<W;c++) o[r*W+c]=t[(full-h+r)*Wf+(full-h+c)]; return o; });
+  if(kind==="vbf"&&disp.ftO&&D.spec){ const sp=new Float32Array(W*W); for(let r=0;r<W;r++) for(let c=0;c<W;c++) sp[r*W+c]=D.spec[(full-h+r)*Wf+(full-h+c)];
+    let sm=0; for(const v of sp) if(v>sm) sm=v; const fl=2e-2*sm; for(const t of crops) for(let i=0;i<t.length;i++) t[i]= sp[i]>fl? t[i]/sp[i] : 0; }
+  let m=0; for(const t of crops) for(const v of t) if(v>m) m=v;
+  if(kind==="vbf"&&disp.ftO&&D.spec){ const all=[]; for(const t of crops) for(const v of t) if(v>0) all.push(v); if(all.length>100){ all.sort((p,q)=>p-q); m=all[Math.floor(0.999*(all.length-1))]; } }
+  m=m||1;
+  const f=disp.ftS==="lin"? (v=>v/m) : disp.ftS==="log"? (v=>(Math.log10(Math.max(v/m,1e-3))+3)/3) : (v=>Math.sqrt(v/m));
+  return {h,W,imgs:crops.map(t=>{ const o=new Float32Array(t.length); for(let i=0;i<t.length;i++) o[i]=f(t[i]); return mapCanvas(o,W,W,0,1,lt); })};
+}
+
+// Qp tableau: each tile is a map over Kf for one fixed Qp. Shown as |T|/|A|^2-like values: tile * N^2/A0, divided by the object spectrum at Qp when requested (not for Qp = 0, which is the bright-field disk, 1 inside)
+function qmCanvases(disp){
+  const sim=S.sim, Q=S.qm, N=sim.N, W=Q.Wt, lt=lut(disp.cmap), sp=S.vb&&S.vb.spec, Qm=S.vb?S.vb.Qm:0, Wf=2*Qm+1, k=N*N/sim.A0;
+  let sm=0; if(sp) for(const v of sp) if(v>sm) sm=v; const fl=1e-4*sm;
+  const vals=Q.tiles.map((t,i)=>{ const q=Q.lat.pts[i], o=new Float32Array(t.length); let d=1; if(!q.mx&&!q.my) return o;   // Qp = 0 (unscattered beam and dose) removed, as in the vBF Fourier tableau
+    if(disp.ftO&&sp&&(q.mx||q.my)){ const s=(Math.abs(q.mx)<=Qm&&Math.abs(q.my)<=Qm)? sp[(Qm-q.my)*Wf+(Qm+q.mx)] : 0; d=s>fl?s:0; }
+    for(let j=0;j<t.length;j++) o[j]=d? t[j]*k/d : 0; return o; });
+  let m=0; for(const t of vals) for(const v of t) if(v>m) m=v; m=m||1;
+  const f=disp.ftS==="lin"? (v=>v/m) : disp.ftS==="log"? (v=>(Math.log10(Math.max(v/m,1e-3))+3)/3) : (v=>Math.sqrt(v/m));
+  S.qmVals=vals;
+  return vals.map(t=>{ const o=new Float32Array(t.length); for(let i=0;i<t.length;i++) o[i]=f(t[i]); return mapCanvas(o,W,W,0,1,lt); });
+}
+
 // ---------------------------------------------------------------- figures
 function tableauFig(kind,disp){
-  const p=S.p, sim=S.sim, O=S.O, U=unitInfo(O), D=kind==="dp"?S.dp:S.vb; if(!D||!sim) return null;
-  const T=Math.round(disp.tile), gap=3, fs=12, nr=D.nr, nc=D.nc, imgs=kind==="dp"?dpCanvases(D,disp):vbCanvases(D,disp), pts=D.lat.pts;
+  const base=kind==="dp"?"dp":kind==="qm"?"qm":"vb", isFT=kind==="vbf", p=S.p, sim=S.sim, O=S.O, U=unitInfo(O), D=base==="dp"?S.dp:base==="qm"?S.qm:S.vb; if(!D||!sim||(isFT&&!D.ft)||(kind==="qm"&&!S.vb)) return null;
+  if(kind==="qm"&&D.two) return {w:420,h:80,items:[{t:"text",s:"Q_p tableau: I(K_f) at each Q_p",x:4,y:16,size:14,bold:true,anchor:"start"},{t:"text",s:"Not available for two layers at different depth: the map over K_f for fixed Q_p",x:4,y:40,size:11,color:"#555",anchor:"start"},{t:"text",s:"is computed from the single-layer object spectrum.",x:4,y:55,size:11,color:"#555",anchor:"start"}],hits:[]};
+  const FT=isFT?ftCanvases(kind,disp):null, T=Math.round(disp.tile), gap=3, fs=12, nr=D.nr, nc=D.nc, imgs=isFT?FT.imgs:kind==="qm"?qmCanvases(disp):kind==="dp"?dpCanvases(D,disp):vbCanvases(D,disp), pts=D.lat.pts;
+  if(isFT) (S.fti=S.fti||{})[kind]=FT.h;
   const colVals=[], rowVals=[];
-  for(let c=0;c<nc;c++) colVals.push(kind==="dp"? fmt((pts[c].px-sim.N/2)*sim.dx) : fmt(pts[c].mx/sim.KmaxPx*U.f));
-  for(let r=0;r<nr;r++) rowVals.push(kind==="dp"? fmt((pts[r*nc].py-sim.N/2)*sim.dx) : fmt(pts[r*nc].my/sim.KmaxPx*U.f));
+  for(let c=0;c<nc;c++) colVals.push(base==="dp"? fmt((pts[c].px-sim.N/2)*sim.dx) : fmt(pts[c].mx/sim.KmaxPx*U.f));
+  for(let r=0;r<nr;r++) rowVals.push(base==="dp"? fmt((pts[r*nc].py-sim.N/2)*sim.dx) : fmt(pts[r*nc].my/sim.KmaxPx*U.f));
   mctx.font=`${fs}px ${FONT}`; const lw=Math.max(...rowVals.map(s=>mctx.measureText(s).width)), cw=Math.max(...colVals.map(s=>mctx.measureText(s).width));
   const Lm=Math.round(24+lw+8), stride=Math.max(1,Math.ceil((cw+6)/(T+gap)));
   let yy=14; const items=[];
   const W0=Math.max(Lm+nc*(T+gap)-gap+8,300);
   const wrap=(s,font,maxW)=>{ mctx.font=font; const out=[]; let cur=""; for(const w of s.split(" ")){ const t=cur?cur+" "+w:w; if(cur&&mctx.measureText(t.replace(/[_^{}]/g,"")).width>maxW){ out.push(cur); cur=w; } else cur=t; } if(cur) out.push(cur); return out; };
-  wrap(kind==="dp"?"Diffraction tableau: I(K_f) at each probe position R_p":"vBF tableau: I(R_p) at each detector pixel K_f",`bold 14px ${FONT}`,W0-8).forEach((ln,i)=>{ if(i){ yy+=17; } items.push({t:"text",s:ln,x:4,y:yy,size:14,bold:true,anchor:"start"}); });
-  if(disp.cap){ yy+=3; wrap(caption(p),`11px ${FONT}`,W0-8).forEach(ln=>{ yy+=14; items.push({t:"text",s:ln,x:4,y:yy,size:11,color:"#555",anchor:"start"}); }); yy+=4; }
+  wrap({dp:"Diffraction tableau: I(K_f) at each probe position R_p",vb:"vBF tableau: I(R_p) at each detector pixel K_f",qm:"Q_p tableau: |FT I|(K_f) at each spatial frequency Q_p",vbf:"Fourier transform of the vBF tableau: |FT I|(Q_p) at each detector pixel K_f"}[kind],`bold 14px ${FONT}`,W0-8).forEach((ln,i)=>{ if(i){ yy+=17; } items.push({t:"text",s:ln,x:4,y:yy,size:14,bold:true,anchor:"start"}); });
+  const lines=[]; if(disp.cap) lines.push(caption(p));
+  if(kind==="qm"){ const a=(D.Dpx+0.5)/sim.KmaxPx*U.f; lines.push(`Each tile: |FT over R_p of I| as a map over K_f, from ${fmt(-a)} to ${fmt(a)} ${U.lab} in x and y, for the Q_p labelled on the edges (Q_p = 0 removed, as in the vBF Fourier tableau)${disp.ftO?"; divided by the object spectrum, so a weak-phase tile is |T(K_f, Q_p)|":""}; common ${disp.ftS==="lin"?"linear":disp.ftS==="log"?"log":"square-root"} scale`+(disp.bfo?"; dashed circles: apertures centred at 0 and ±Q_p":"")); }
+  if(kind==="vbf"){ const a=(FT.h+0.5)/sim.KmaxPx*U.f; lines.push(`Each tile: |FT over R_p of the vBF image| against Q_p, from ${fmt(-a)} to ${fmt(a)} ${U.lab} in x and y (Q_p = 0 removed${disp.ftO?"; divided by the object spectrum, so a weak-phase tile is |T(K_f, Q_p)|":""}; common ${disp.ftS==="lin"?"linear":disp.ftS==="log"?"log":"square-root"} scale)`+(disp.bfo?"; dashed circles: aperture shifted by ±K_f":"")); }
+  if(lines.length){ yy+=3; lines.forEach(t=>wrap(t,`11px ${FONT}`,W0-8).forEach(ln=>{ yy+=14; items.push({t:"text",s:ln,x:4,y:yy,size:11,color:"#555",anchor:"start"}); })); yy+=4; }
   const axY=yy+22, labY=axY+16, Ty=labY+12, tw=nc*(T+gap)-gap, th=nr*(T+gap)-gap;
-  items.push({t:"text",s:kind==="dp"?"probe position x (Å)":`K_{f,x} (${U.lab})`,x:Lm+tw/2,y:axY,size:fs+1,anchor:"middle"});
-  items.push({t:"text",s:kind==="dp"?"probe position y (Å)":`K_{f,y} (${U.lab})`,x:11,y:Ty+th/2,size:fs+1,anchor:"middle",rot:-90});
+  items.push({t:"text",s:base==="dp"?"probe position x (Å)":base==="qm"?`Q_{p,x} (${U.lab})`:`K_{f,x} (${U.lab})`,x:Lm+tw/2,y:axY,size:fs+1,anchor:"middle"});
+  items.push({t:"text",s:base==="dp"?"probe position y (Å)":base==="qm"?`Q_{p,y} (${U.lab})`:`K_{f,y} (${U.lab})`,x:11,y:Ty+th/2,size:fs+1,anchor:"middle",rot:-90});
   const hits=[];
   for(let c=0;c<nc;c++) if(c%stride===0) items.push({t:"text",s:colVals[c],x:Lm+c*(T+gap)+T/2,y:labY,size:fs,anchor:"middle"});
   for(let r=0;r<nr;r++) items.push({t:"text",s:rowVals[r],x:Lm-5,y:Ty+r*(T+gap)+T/2,size:fs,anchor:"end"});
@@ -710,10 +810,12 @@ function tableauFig(kind,disp){
     const idx=r*nc+c, x=Lm+c*(T+gap), y=Ty+r*(T+gap);
     items.push({t:"img",src:imgs[idx],x,y,w:T,h:T,smooth:!disp.pix});
     let stroke="#333", lwid=0.8;
-    if(kind==="dp"){ stroke=probeColor(idx,nr*nc); lwid=2.5; }
-    if(kind==="vb"&&disp.bff&&Math.hypot(pts[idx].mx,pts[idx].my)<=sim.KmaxPx+1e-9){ stroke="#2a78d6"; lwid=2; }
+    if(base==="dp"){ stroke=probeColor(idx,nr*nc); lwid=2.5; }
+    if(base==="vb"&&disp.bff&&Math.hypot(pts[idx].mx,pts[idx].my)<=sim.KmaxPx+1e-9){ stroke="#2a78d6"; lwid=2; }
     items.push({t:"rect",x,y,w:T,h:T,stroke,lw:lwid});
     if(kind==="dp"&&disp.bfo) items.push({t:"circle",cx:x+T/2,cy:y+T/2,r:sim.KmaxPx/D.Wt*T,stroke:"rgba(255,255,255,0.75)",lw:0.9,dash:[3,2],clip:[x,y,T,T]});
+    if(kind==="qm"&&disp.bfo){ const sc=T/D.Wt, q=pts[idx]; for(const sg of [-1,0,1]) items.push({t:"circle",cx:x+T/2+sg*q.mx*sc,cy:y+T/2-sg*q.my*sc,r:sim.KmaxPx*sc,stroke:"rgba(255,255,255,0.75)",lw:0.9,dash:[3,2],clip:[x,y,T,T]}); }
+    if(kind==="vbf"&&disp.bfo){ const sc=T/FT.W, q=pts[idx]; for(const sg of [-1,1]) items.push({t:"circle",cx:x+T/2+sg*q.mx*sc,cy:y+T/2-sg*q.my*sc,r:sim.KmaxPx*sc,stroke:"rgba(255,255,255,0.75)",lw:0.9,dash:[3,2],clip:[x,y,T,T]}); }
     hits.push({x,y,w:T,h:T,idx});
   }
   return {w:Math.ceil(W0),h:Math.ceil(Ty+th+8),items,hits};
@@ -792,19 +894,22 @@ function guideFig(disp){
   const dw=Math.min(E,S.lat.dl.Dpx/sim.KmaxPx);
   items.push({t:"line",pts:[[c3.X(-dw),c3.Y(dw)],[c3.X(dw),c3.Y(dw)],[c3.X(dw),c3.Y(-dw)],[c3.X(-dw),c3.Y(-dw)],[c3.X(-dw),c3.Y(dw)]],stroke:"#2a78d6",lw:1.2,dash:[5,3],clip:c3.clip});
   for(const kyp of S.lat.sg.ky) items.push({t:"line",pts:[[c3.X(-dw),c3.Y(kyp/sim.KmaxPx)],[c3.X(dw),c3.Y(kyp/sim.KmaxPx)]],stroke:"#c2185b",lw:1,dash:[2,2],clip:c3.clip});
-  for(const q of S.lat.dl.pts) items.push({t:"circle",cx:c3.X(q.mx/sim.KmaxPx),cy:c3.Y(q.my/sim.KmaxPx),r:3,stroke:"#e0662a",lw:1.5,clip:c3.clip});
-  if(S.hl&&S.hl.kind==="vb"){ const q=S.lat.dl.pts[S.hl.idx]; if(q) items.push({t:"circle",cx:c3.X(q.mx/sim.KmaxPx),cy:c3.Y(q.my/sim.KmaxPx),r:8,stroke:"#ff3b30",lw:2.2,clip:c3.clip}); }
+  const xmark=(cx,cy,r,col,lw)=>{ items.push({t:"line",pts:[[cx-r,cy-r],[cx+r,cy+r]],stroke:col,lw,clip:c3.clip}); items.push({t:"line",pts:[[cx-r,cy+r],[cx+r,cy-r]],stroke:col,lw,clip:c3.clip}); };
+  for(const q of S.lat.dl.pts) xmark(c3.X(q.mx/sim.KmaxPx),c3.Y(q.my/sim.KmaxPx),3.5,"#e0662a",1.6);
+  if(S.hl&&S.hl.kind==="vb"){ const q=S.lat.dl.pts[S.hl.idx]; if(q) xmark(c3.X(q.mx/sim.KmaxPx),c3.Y(q.my/sim.KmaxPx),6,"#ff3b30",2.4); }
   return {w:x3+P+14,h:top+P+Math.round(fs*2.6)+6,items};
 }
 function renderAll(){
   if(S.tab==="scan"){ if(S.sim){ scanCanvases(); scanDraw(); } return; }
   if(!S.sim||!S.lat) return; const disp=readDisplay();
-  S.figG=guideFig(disp); S.figD=tableauFig("dp",disp); S.figV=tableauFig("vb",disp); S.figS=sinoFig(disp);
+  S.figG=guideFig(disp); S.figD=tableauFig("dp",disp); S.figV=tableauFig("vb",disp); S.figS=sinoFig(disp); S.figQm=tableauFig("qm",disp); S.figVf=tableauFig("vbf",disp);
   const dpr=window.devicePixelRatio||1;
   if(S.figG) drawFig(S.figG,$("cvGuide"),dpr);
   if(S.figD) drawFig(S.figD,$("cvDp"),dpr);
   if(S.figV) drawFig(S.figV,$("cvVb"),dpr);
   if(S.figS) drawFig(S.figS,$("cvSg"),dpr);
+  if(S.figQm) drawFig(S.figQm,$("cvQm"),dpr);
+  if(S.figVf) drawFig(S.figVf,$("cvVf"),dpr);
 }
 function redrawGuide(){ if(!S.sim||!S.lat) return; S.figG=guideFig(readDisplay()); if(S.figG) drawFig(S.figG,$("cvGuide"),window.devicePixelRatio||1); }
 
@@ -846,6 +951,33 @@ function hookSino(){
   });
   cv.addEventListener("mouseleave",()=>{ hideTip(); hl.style.display="none"; });
 }
+function hookFT(cvId,hlId,kind){
+  const cv=$(cvId), hl=$(hlId);
+  cv.addEventListener("mousemove",e=>{
+    const fig=S.figVf, D=S.vb; if(!fig||!D||!D.ft||!S.sim) return;
+    const r=cv.getBoundingClientRect(), sc=fig.w/r.width, px=(e.clientX-r.left)*sc, py=(e.clientY-r.top)*sc, h=fig.hits.find(h=>px>=h.x&&px<h.x+h.w&&py>=h.y&&py<h.y+h.h);
+    if(!h){ hideTip(); setHL(hl,cv,fig,null); if(S.hl){ S.hl=null; redrawGuide(); } return; }
+    setHL(hl,cv,fig,h); if(!S.hl||S.hl.kind!=="vb"||S.hl.idx!==h.idx){ S.hl={kind:"vb",idx:h.idx}; redrawGuide(); }
+    const sim=S.sim, O=S.O, U=unitInfo(O), q=D.lat.pts[h.idx], hh=S.fti[kind], W=2*hh+1, full=D.Qm, Wf=2*full+1, c=Math.min(W-1,Math.floor((px-h.x)/h.w*W)), rr=Math.min(W-1,Math.floor((py-h.y)/h.h*W)), v=D.ft[h.idx][(full-hh+rr)*Wf+(full-hh+c)];
+    const kstr=(a,b)=>`(${fmt(a/sim.KmaxPx*U.f)}, ${fmt(b/sim.KmaxPx*U.f)}) ${U.html}`;
+    showTip(e,`K<sub>f</sub> = ${kstr(q.mx,q.my)}<br>Q<sub>p</sub> = ${kstr(c-hh,hh-rr)}<br>|FT I| = ${(v*1e3).toPrecision(3)} × 10⁻³`);
+  });
+  cv.addEventListener("mouseleave",()=>{ hideTip(); hl.style.display="none"; if(S.hl){ S.hl=null; redrawGuide(); } });
+}
+hookFT("cvVf","hlVf","vbf");
+function hookQm(){
+  const cv=$("cvQm"), hl=$("hlQm");
+  cv.addEventListener("mousemove",e=>{
+    const fig=S.figQm, D=S.qm; if(!fig||!D||!S.sim||!fig.hits.length||!S.qmVals) return;
+    const r=cv.getBoundingClientRect(), sc=fig.w/r.width, px=(e.clientX-r.left)*sc, py=(e.clientY-r.top)*sc, h=fig.hits.find(h=>px>=h.x&&px<h.x+h.w&&py>=h.y&&py<h.y+h.h);
+    if(!h){ hideTip(); setHL(hl,cv,fig,null); return; } setHL(hl,cv,fig,h);
+    const sim=S.sim, O=S.O, U=unitInfo(O), q=D.lat.pts[h.idx], W=D.Wt, c=Math.min(W-1,Math.floor((px-h.x)/h.w*W)), rr=Math.min(W-1,Math.floor((py-h.y)/h.h*W)), v=S.qmVals[h.idx][rr*W+c], kx=c-D.Dpx, ky=D.Dpx-rr;
+    const kstr=(a,b)=>`(${fmt(a/sim.KmaxPx*U.f)}, ${fmt(b/sim.KmaxPx*U.f)}) ${U.html}`;
+    showTip(e,`Q<sub>p</sub> = ${kstr(q.mx,q.my)}<br>K<sub>f</sub> = ${kstr(kx,ky)}${Math.hypot(kx,ky)<=sim.KmaxPx?" (bright field)":" (dark field)"}<br>${(q.mx||q.my)?($("ftO").checked?"|T| / |A|² = ":"value = ")+v.toPrecision(3):"Q<sub>p</sub> = 0 removed"}`);
+  });
+  cv.addEventListener("mouseleave",()=>{ hideTip(); hl.style.display="none"; });
+}
+hookQm();
 hookSino();
 
 
@@ -864,8 +996,8 @@ async function saveFile(name,data,btn){
     const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); }catch(e){}
 }
 function copyText(txt,btn){ (navigator.clipboard? navigator.clipboard.writeText(txt) : Promise.reject()).then(()=>{ btn.textContent="Copied"; },()=>{ btn.textContent="Copy failed: select the text instead"; }); }
-const FIGS = { cvGuide:()=>S.figG, cvDp:()=>S.figD, cvVb:()=>S.figV, cvSg:()=>S.figS };
-const NAMES = { cvGuide:"tableaux_setup", cvDp:"tableau_diffraction", cvVb:"tableau_vBF", cvSg:"tableau_sinogram" };
+const FIGS = { cvGuide:()=>S.figG, cvDp:()=>S.figD, cvVb:()=>S.figV, cvSg:()=>S.figS, cvQm:()=>S.figQm, cvVf:()=>S.figVf };
+const NAMES = { cvGuide:"tableaux_setup", cvDp:"tableau_diffraction", cvVb:"tableau_vBF", cvSg:"tableau_sinogram", cvQm:"tableau_Qp_maps", cvVf:"tableau_vBF_FT" };
 document.querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",()=>{
   const fig=FIGS[b.dataset.exp](); if(!fig) return; const name=NAMES[b.dataset.exp];
   if(b.dataset.fmt==="pdf"){ exportPDF([fig],name+".pdf"); return; }
@@ -964,7 +1096,7 @@ async function exportPDF(figs,name){
   let db; db=mkBtn("Download PDF",()=>saveFile(name,blob,db),true);
   openModal("PDF export","",info,[db]);
 }
-$("pdfAll").addEventListener("click",()=>exportPDF([S.figG,S.figD,S.figV,S.figS],"4d_stem_tableaux.pdf"));
+$("pdfAll").addEventListener("click",()=>exportPDF([S.figG,S.figD,S.figV,S.figVf,S.figQm,S.figS],"4d_stem_tableaux.pdf"));
 
 // ---------------------------------------------------------------- scan movie tab
 // GIF89a writer (global palette from median cut, LZW, looping forever)
@@ -1154,8 +1286,8 @@ const PRESETS={ focus:{C1:0,A1:0}, u5:{C1:-5,A1:0}, u10:{C1:-10,A1:0}, u30:{C1:-
 $("preset").addEventListener("change",()=>{ const v=$("preset").value; if(!v) return; for(const [k,val] of Object.entries(PRESETS[v])) $(k).value=val; schedule(); });
 ["C1","A1","A1a"].forEach(id=>$(id).addEventListener("input",()=>{ $("preset").value=""; }));
 let tRun=0; function schedule(){ clearTimeout(tRun); tRun=setTimeout(run,150); }
-["obj","sep","oang","fill","zsep","dsep","inv","phi","model","kV","alpha","C1","A1","A1a","C3","N","L","dr","dc","win","dwin","vr","vc","sgr","sgc"].forEach(id=>$(id).addEventListener("input",()=>{ if(id==="obj"){ syncObjRows(); $("zsep").value=$("obj").value==="ducks2"?5:0; } schedule(); }));
-["cmap","dpS","dpN","vbS","tile","pix","bfo","bff","cap"].forEach(id=>$(id).addEventListener("input",()=>renderAll()));
+["obj","sep","oang","fill","zsep","dsep","inv","phi","model","kV","alpha","C1","A1","A1a","C3","N","L","dr","dc","win","dwin","vr","vc","sgr","sgc","qr","qc","qwin"].forEach(id=>$(id).addEventListener("input",()=>{ if(id==="obj"){ syncObjRows(); $("zsep").value=$("obj").value==="ducks2"?5:0; } schedule(); }));
+["cmap","dpS","dpN","vbS","ftS","ftO","tile","pix","bfo","bff","cap"].forEach(id=>$(id).addEventListener("input",()=>renderAll()));
 $("units").addEventListener("input",()=>{ if(S.sim){ updateInfo(); renderAll(); } });
 $("file").addEventListener("change",async e=>{ const f=e.target.files[0]; if(!f) return; try{ await loadFile(f); schedule(); }catch(err){ $("fileInfo").style.display=""; $("fileInfo").textContent="Could not read "+f.name+": "+(err&&err.message||err); } });
 let dragN=0;
