@@ -2,7 +2,7 @@
 const fs=require('fs'), html=fs.readFileSync(process.argv[2]||'index.html','utf8');
 const a=html.indexOf('// ================================================================ CORE'), b=html.indexOf('// ================================================================ END CORE');
 if(a<0||b<0) throw new Error('core markers not found');
-const X=new Function(html.slice(a,b)+';return {makeOptics,buildSim,dpAt,vbfAt,meanDP,shapeTwoAtoms,shapeAtoms,probeIntensity,detLattice,probeLattice,qMap,ftMag,probeAt};')();
+const X=new Function(html.slice(a,b)+';return {makeOptics,buildSim,dpAt,vbfAt,meanDP,shapeTwoAtoms,shapeMoS2,mos2Cell,mos2Reflections,shapeAtoms,probeIntensity,detLattice,probeLattice,qMap,ftMag,probeAt};')();
 const {makeOptics,buildSim,dpAt,vbfAt,meanDP,shapeTwoAtoms,shapeAtoms,detLattice}=X;
 let fail=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) fail=1; };
 const N=128,L=12.8, O=makeOptics(300,21.4,-10,3,30,0.5), sh=shapeTwoAtoms(N,L,1.2,20), sim=buildSim(N,L,O,sh,0.8,'exp');
@@ -55,6 +55,18 @@ ok(Math.sqrt(e2/r2)<0.01,`weak-phase tiles match C3P-0 T(Kf,Q) (rel error ${Math
   ok(m3>0&&Math.sqrt(e3/m3)<1e-6,`fixed-Qp map over Kf equals the brute-force vBF route (rel err ${Math.sqrt(e3/m3).toExponential(1)})`);
   // weak phase: qMap * pi*Kmax^2 / |FT phi| = |T(Kf,Qp)|/|A|^2 (the aperture overlap function), and Qp = 0 gives the bright-field disk (=1 inside)
   const sw2=buildSim(N,L,O,sh,1e-3,'weak'), q0=X.qMap(sw2,0,0,40,w7,w8), kx=sw2.KmaxPx; let inside=q0[40*81+40]*N*N/sw2.A0; ok(Math.abs(inside-1)<0.005,`Qp = 0 map is the bright-field disk, 1 inside (${inside.toFixed(4)})`); }
+// 8. MoS2 lattice: periodic over the field of view, strain small for a suitable field of view, Mo stronger than S2
+{ const n=128; let done=false; for(const l of [25.28,31.6,40,50.56,37.9]){ const C=X.mos2Cell(l); if(n%C.nx) continue; const m=X.shapeMoS2(n,l), s=n/C.nx; let d=0; for(let iy=0;iy<n;iy++) for(let ix=0;ix<n;ix++) d=Math.max(d,Math.abs(m[iy*n+ix]-m[iy*n+(ix+s)%n]));
+    ok(d<1e-9,`MoS2 lattice is periodic over one cell (${C.nx} x ${C.ny} cells, L=${l}, max diff ${d.toExponential(1)})`); done=true; break; }
+  ok(done,'found a field of view with a whole number of pixels per cell');
+  const C=X.mos2Cell(40); ok(Math.abs(C.ex)<0.08&&Math.abs(C.ey)<0.08,`strain for L = 40 is ${(100*C.ex).toFixed(1)}% and ${(100*C.ey).toFixed(1)}%`);
+  const m=X.shapeMoS2(n,40), nb=(x,y)=>{ let v=0; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) v=Math.max(v,m[(Math.round(n/2+y/(40/n))+dy)*n+Math.round(n/2+x/(40/n))+dx]); return v; };
+  const mo=nb(0,0), s2=nb(0.5*C.ax,C.ay/6); ok(mo>s2&&s2>0.6*mo,`Mo column ${mo.toFixed(2)} stronger than the S2 column ${s2.toFixed(2)}`); }
+// 9. MoS2 Qp tiles sit on strong reflections; between them the object spectrum is weak; 3x3 = centre + 6, symmetric about Qp=0
+{ const n=256, l=40, R=100, W=2*R+1, Z=()=>({re:new Float64Array(n*n),im:new Float64Array(n*n)}), sp=X.ftMag(Float32Array.from(X.shapeMoS2(n,l)),n,R,Z()), q=X.mos2Reflections(n,l,3,3), at=(x,y)=>sp[(R-y)*W+R+x], mx=Math.max(...sp);
+  const nz=q.pts.filter(p=>p.mx||p.my), lo=Math.min(...nz.map(p=>at(p.mx,p.my)))/mx; let off=0; for(let y=-R;y<=R;y++) for(let x=-R;x<=R;x++) if(x%q.nx||y%q.ny||((x/q.nx+y/q.ny)%2)) off=Math.max(off,at(x,y)/mx);
+  ok(nz.length===6&&q.pts.length===7&&lo>0.5&&off<0.03,`MoS2 Qp tiles on six strong reflections (weakest ${lo.toFixed(2)} of max, off-lattice ${off.toFixed(3)})`);
+  ok(nz.every(p=>nz.some(s=>s.mx===-p.mx&&s.my===-p.my)),"MoS2 Qp tiles come in +Q/-Q pairs"); }
 // 4. lattices symmetric about Kf=0
 for(const [nr,nc] of [[7,7],[6,6],[4,7],[1,1]]){ const l=detLattice(N,sim.KmaxPx,1.5,nr,nc); const sx=l.pts.reduce((a,p)=>a+p.mx,0), sy=l.pts.reduce((a,p)=>a+p.my,0); ok(sx===0&&sy===0,`detector lattice ${nr}x${nc} symmetric (pitch ${l.pitch})`); }
 process.exit(fail);

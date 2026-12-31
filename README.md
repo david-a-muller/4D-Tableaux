@@ -27,6 +27,7 @@ An export-size option (1× or 2×) applies to all three.
 
 - **Single atom**, **Two atoms** (separation, in-plane rotation, and depth of the 2nd atom below the first, in nm);
 - **Duck** (fraction of the field of view);
+- **MoS₂ monolayer**: 2H-MoS₂ seen along [001], a = 3.16 Å, a Mo column at each lattice point and an S₂ column (two stacked S atoms) at (a₁ + a₂)/3, 1.82 Å from the Mo, with strengths Mo 1 and S₂ 0.75. The lattice is periodic and covers the whole field of view: an orthohexagonal cell (a × a√3) is repeated n_x × n_y times, with the counts chosen to minimise the strain (13 × 7 cells at 40 Å, a_x −2.6 %, a_y +4.4 %; the sidebar reports it). In-plane rotation and the fraction control are not offered, since they would break periodicity. A field of view of 44 Å fits to about 0.5 % (14 × 8 cells). In the Q_p tableau the tiles sit on the reciprocal lattice, laid out as a map with alternate columns offset by half a tile (3 × 3 gives Q_p = 0 and the six first-order reflections; the half-width is ignored). In the vBF Fourier tableau each reflection is drawn as an enlarged spot. A qualitative projected-potential model, not a multislice calculation;
 - **Two ducks (2nd flipped)**: the second duck is the first mirrored left to right. Controls: distance between the ducks (Å, positive or negative; a negative value swaps their sides), in-plane rotation of the pair (degrees, counter-clockwise), and depth of the 2nd duck (nm). With zero distance and zero depth they overlap into a two-headed duck;
 - a loaded file: an image, a CSV/text array or a 2D `.npy` file (a dropped file also works), fitted into the chosen fraction of the field of view.
 
@@ -42,7 +43,7 @@ Figures export as PNG, SVG and vector PDF.
 
 Optics and sign conventions follow C3P-0 (Krivanek aberrations, C1 > 0 overfocus, A = A_p exp(−iχ), y up in every panel). In the weak-phase limit the vBF tiles reproduce C3P-0's T(K_f, Q_p).
 
-Regression test: `node test_core.js index.html`. It checks that the diffraction and vBF routes agree (for one layer and for two layers at different depth), that each pattern sums to 1, that the mean pattern matches the average over probe positions, that depth → 0 reproduces the one-layer object, that the weak-phase tiles match C3P-0, that the sinogram trajectory follows R = −C1·θ, that the vBF transform equals a direct DFT, that the fixed-Q_p map equals the brute-force route (the core still returns the full Q_p = 0 map, the bright-field disk, which the page blanks), and that the detector lattices are symmetric.
+Regression test: `node test_core.js index.html`. It checks that the diffraction and vBF routes agree (for one layer and for two layers at different depth), that each pattern sums to 1, that the mean pattern matches the average over probe positions, that depth → 0 reproduces the one-layer object, that the weak-phase tiles match C3P-0, that the sinogram trajectory follows R = −C1·θ, that the vBF transform equals a direct DFT, that the fixed-Q_p map equals the brute-force route (the core still returns the full Q_p = 0 map, the bright-field disk, which the page blanks), that the MoS₂ lattice is periodic over one cell with modest strain and Mo stronger than S₂, that its Q_p tiles sit on strong reflections and are symmetric, and that the detector lattices are symmetric.
 
 ## Hosting
 

@@ -79,7 +79,7 @@ details.theory summary{font-weight:650;cursor:pointer}
   <fieldset>
     <legend>Object</legend>
     <div class="row"><label for="obj">Object</label>
-      <select id="obj"><option value="atom">Single atom</option><option value="two">Two atoms</option><option value="duck" selected>Duck</option><option value="ducks2">Two ducks (2nd flipped)</option><option value="file">Load file…</option></select></div>
+      <select id="obj"><option value="atom">Single atom</option><option value="two">Two atoms</option><option value="duck" selected>Duck</option><option value="mos2">MoS₂ monolayer</option><option value="ducks2">Two ducks (2nd flipped)</option><option value="file">Load file…</option></select></div>
     <div class="row" id="rowFile" style="display:none"><input type="file" id="file" accept="image/*,.npy,.csv,.txt,.tsv" style="max-width:100%"></div>
     <div class="hint" id="fileInfo" style="display:none"></div>
     <div class="row" id="rowSep"><label for="sep">Atom separation</label><input type="number" id="sep" value="1.2" step="0.1" min="0.1"><span class="u">Å</span></div>
@@ -135,7 +135,7 @@ details.theory summary{font-weight:650;cursor:pointer}
     <div class="row"><label for="qr">Rows</label><input type="number" id="qr" value="3" min="1" max="16" step="1"><span class="u"></span></div>
     <div class="row"><label for="qc">Columns</label><input type="number" id="qc" value="3" min="1" max="16" step="1"><span class="u"></span></div>
     <div class="row"><label for="qwin">Q<sub>p</sub> half-width</label><input type="number" id="qwin" value="1.5" step="0.1" min="0.2" max="2.5"><span class="u">K<sub>max</sub></span></div>
-    <div class="hint">Each tile spans the detector half-width of the diffraction tableau. With the default 3 × 3 and 1.5 K<sub>max</sub> the Q<sub>p</sub> values are 0 and ±1 K<sub>max</sub> in x and y.</div>
+    <div class="hint">Each tile spans the detector half-width of the diffraction tableau. With the default 3 × 3 and 1.5 K<sub>max</sub> the Q<sub>p</sub> values are 0 and ±1 K<sub>max</sub> in x and y. For the periodic MoS₂ object the half-width is ignored: the tiles sit on its reciprocal lattice, laid out as a map with alternate columns offset by half a tile (3 × 3 gives Q<sub>p</sub> = 0 and the six first-order reflections), since a perfect crystal has signal only there.</div>
   </fieldset>
   <fieldset>
     <legend>Display</legend>
@@ -210,7 +210,7 @@ details.theory summary{font-weight:650;cursor:pointer}
   <div class="pair">
   <section class="card" id="secQm">
     <h2>Q<sub>p</sub> tableau — |FT<sub>R<sub>p</sub></sub> <span class="v">I</span>|(<span class="v">K</span><sub>f</sub>) at each spatial frequency <span class="v">Q</span><sub>p</sub></h2>
-    <p class="sub">The 4D data transformed over the probe position, <span class="v">I</span>(<span class="v">K</span><sub>f</sub>, <span class="v">Q</span><sub>p</sub>), then sliced the other way: each tile is a map over the detector for one fixed <span class="v">Q</span><sub>p</sub>. For a weak object it is the object's spectrum at <span class="v">Q</span><sub>p</sub> times T(<span class="v">K</span><sub>f</sub>, <span class="v">Q</span><sub>p</sub>), so it is the same overlap function as in the vBF Fourier tableau, drawn the other way round: the lens-shaped regions where the bright-field disk overlaps a disk shifted by ±<span class="v">Q</span><sub>p</sub>, with the fringes that the aberrations put in them. The <span class="v">Q</span><sub>p</sub> = 0 term (the unscattered beam and the dose) is removed, as in the vBF Fourier tableau; for a weak object what remains of it is zero, since T(<span class="v">K</span><sub>f</sub>, 0) = 0. Both Fourier cards are slices of the same transformed data. Tick "Bright-field disk outline" to draw the apertures. Not available for two layers at different depth.</p>
+    <p class="sub">The 4D data transformed over the probe position, <span class="v">I</span>(<span class="v">K</span><sub>f</sub>, <span class="v">Q</span><sub>p</sub>), then sliced the other way: each tile is a map over the detector for one fixed <span class="v">Q</span><sub>p</sub>. For a weak object it is the object's spectrum at <span class="v">Q</span><sub>p</sub> times T(<span class="v">K</span><sub>f</sub>, <span class="v">Q</span><sub>p</sub>), so it is the same overlap function as in the vBF Fourier tableau, drawn the other way round: the lens-shaped regions where the bright-field disk overlaps a disk shifted by ±<span class="v">Q</span><sub>p</sub>, with the fringes that the aberrations put in them. The <span class="v">Q</span><sub>p</sub> = 0 term (the unscattered beam and the dose) is removed, as in the vBF Fourier tableau; for a weak object what remains of it is zero, since T(<span class="v">K</span><sub>f</sub>, 0) = 0. Both Fourier cards are slices of the same transformed data. Tick "Bright-field disk outline" to draw the apertures. Not available for two layers at different depth. For the periodic MoS₂ object the tiles are placed on its reciprocal lattice instead, and in the vBF Fourier tableau each reflection is drawn as an enlarged spot.</p>
     <div class="figbox"><canvas class="fig" id="cvQm"></canvas><div class="hl" id="hlQm"></div></div>
     <div class="btns"><button data-exp="cvQm" data-fmt="png">Export PNG</button><button data-exp="cvQm" data-fmt="svg">Export SVG</button><button data-exp="cvQm" data-fmt="pdf">Export PDF</button></div>
   </section>
@@ -247,6 +247,7 @@ details.theory summary{font-weight:650;cursor:pointer}
     </ul>
     <p><b>Sinogram tableau.</b> Fixing a detector row K<sub>f,y</sub> and a scan line R<sub>y</sub> leaves a two-dimensional section I(K<sub>f,x</sub>, R<sub>x</sub>) of the 4D data. This is the position–angle sinogram of Ma <i>et al.</i> (2026), Fig. 4, obtained without tilting the specimen because detector angle plays the role of beam tilt. For a point object at R<sub>0</sub> the geometric rays give R<sub>x</sub> = R<sub>0</sub> − C1 θ<sub>x</sub> with θ<sub>x</sub> = λK<sub>f,x</sub> (the defocus-only trajectory of that paper, with our C1 playing the role of their Δf), so the line is horizontal at focus and its slope changes sign through focus. Tiles are built from the same one-FFT-per-detector-pixel vBF images as the vBF tableau, taking the chosen row of each. The scan-position axis spans the scan window, and the detector axis spans the detector half-width.</p>
     <p><b>Fourier-transform tableaux.</b> The Fourier transform over <b>R</b><sub>p</sub> of the 4D data, I(<b>K</b><sub>f</sub>, <b>Q</b><sub>p</sub>), can be sliced two ways. At fixed <b>K</b><sub>f</sub> it is the transform of a vBF tile, shown in the first Fourier card against <b>Q</b><sub>p</sub>. For t = 1 + iφ it is φ̃(<b>Q</b><sub>p</sub>) T(<b>K</b><sub>f</sub>, <b>Q</b><sub>p</sub>) (plus the <b>Q</b><sub>p</sub> = 0 term, which is removed), the object's spectrum times the aperture overlap function of C3P-0, so a tile shows the aperture shifted by ±<b>K</b><sub>f</sub> overlapping the aperture. By default these tiles are divided by the transform of φ (where it exceeds 2% of its maximum; the display scale is set by the 99.9th percentile), which leaves |T| alone. For a strong object higher orders add to it. The whole periodic image is transformed, so tiles are not limited by the scan window. At fixed <b>Q</b><sub>p</sub> the same data is a map over the detector, the Q<sub>p</sub> tableau. With Ψ̃(<b>Q</b>′) = A(−<b>Q</b>′) t̃(<b>Q</b>′ + <b>K</b><sub>f</sub>), the transform of |Ψ|² over <b>R</b><sub>p</sub> is Σ Ψ̃(<b>Q</b>′ + <b>Q</b><sub>p</sub>) Ψ̃*(<b>Q</b>′), which is a two-dimensional convolution over <b>K</b><sub>f</sub> of t̃(<b>u</b> + <b>Q</b><sub>p</sub>) t̃*(<b>u</b>) with A(<b>w</b> − <b>Q</b><sub>p</sub>) A*(<b>w</b>). So each tile costs three FFTs, with no vBF image per detector pixel, and it agrees with the brute-force route to rounding error (checked in the test script). Tiles are drawn as |T|/max|A|² (divided by the object spectrum where that exceeds 0.01% of its maximum, otherwise left black), and the <b>Q</b><sub>p</sub> = 0 tile is blank, as in the vBF card, because T(<b>K</b><sub>f</sub>, 0) = 0 for a weak object and the rest of that term is just the unscattered beam; the same divisions apply. This route assumes one layer, so the Q<sub>p</sub> tableau is not available for two layers at different depth. Only magnitudes are drawn: the phase of these transforms carries the aberration phase of the overlap and is not shown.</p>
+    <p><b>MoS₂ example.</b> The MoS₂ object is a monolayer of the 2H phase seen along [001]: a hexagonal lattice with a = 3.16 Å, a Mo column at each lattice point and a column of two stacked S atoms at (<b>a</b><sub>1</sub> + <b>a</b><sub>2</sub>)/3, 1.82 Å from the Mo. Each column is drawn with the same atomic profile as the single atom, with strengths Mo 1 and S<sub>2</sub> 0.75 (a rough Z<sup>0.7</sup> scaling). It fills the whole field of view and is periodic across its edges, as the simulation grid is. A hexagonal lattice has no exactly square periodic cell, so the orthohexagonal cell (a × a√3) is repeated a whole number of times in x and y, chosen to be closest to the true spacing, and the lattice is strained slightly to fit; the sidebar reports the cell counts and the strain, and changing the field of view changes them. For the same reason there is no in-plane rotation for this object. The (100) Bragg spots are near 0.365 Å<sup>−1</sup>, so at 30 mrad and 300 kV neighbouring disks overlap strongly and the lattice appears in the vBF and Q<sub>p</sub> tableaux. It is a qualitative model, not a multislice calculation.</p>
     <p><b>Two layers at different depth.</b> For "Two atoms" with a depth above zero, or for "Two ducks", the second object lies that depth downstream of the first, with the probe focus C1 defined at the first. The wave leaving the first layer is propagated by the Fresnel factor exp(−iπλΔz|<b>K</b>|²) (the same sign convention as the C1 term of χ) before it meets the second. Diffraction tiles follow this directly. Each vBF tile needs three FFTs instead of one, because Ψ(<b>K</b><sub>f</sub>; <b>R</b><sub>p</sub>) = ∫ t<sub>1</sub>(<b>r</b>) F<sub>K</sub>(<b>r</b>) P(<b>r</b> − <b>R</b><sub>p</sub>) d<b>r</b> with F<sub>K</sub> the second layer's phase-modulated transmission propagated by Δz. The two routes agree to rounding error, and a depth of zero reproduces the one-layer object. The mean pattern in the detector panel has no closed form here, so it is averaged over an 8 × 8 grid of probe positions. The second duck is the first mirrored left to right, and the two are placed the chosen distance apart (centre to centre, along x; a negative value swaps their sides), so with zero distance they overlap into a two-headed duck. The in-plane rotation turns the whole pair, counter-clockwise, about the centre of the field of view. The object panel shows the projected (summed) phase.</p>
     <p><b>Scan movie.</b> The Scan movie tab uses the same object, probe and grid. The probe is stepped along the line you draw, at equally spaced positions that are not snapped to pixels (the probe is shifted by an exact Fourier phase ramp), and the diffraction pattern is computed at each one exactly as in the diffraction tableau. The detector window is cropped to the chosen half-width. Each animation frame shows the probe outline |C1|α on the object and the current pattern, and the movie loops. The GIF is written by the page itself (one shared 256-colour palette, endless loop, delay = dwell time rounded to 10 ms, minimum 20 ms). WebM and MP4 are recorded in real time from the same frames by the browser's media recorder, so which of them are offered depends on the browser.</p>
     <p><b>Numerics.</b> The object lives on a periodic N × N grid of field of view L, with the object centred at (0, 0). Make sure the probe, whose geometric radius is about |C1|α plus the diffraction limit, fits well inside L, or its periodic images will overlap. The aperture should be sampled by at least ~8 pixels in radius (K<sub>max</sub>L ≥ 8) and K<sub>max</sub>L ≤ N/4, so that the intensity images are not aliased. The aperture edge is a one-pixel linear ramp. Probe positions snap to the nearest grid pixel. The vBF detector pixels are a lattice of the simulation's detector pixels, with a pitch rounded to a whole number of them (an even number if the tableau has an even number of rows or columns, so the lattice stays symmetric about <b>K</b><sub>f</sub> = 0).</p>
@@ -449,6 +450,29 @@ function shapeAtoms(N,L,pts){
     for(const p of pts) v+=atomProfile(Math.hypot(x-p[0],y-p[1])); out[iy*N+ix]=v; }
   return out;
 }
+// Monolayer 2H-MoS2 projected along [001], periodic over the whole field of view. The orthohexagonal cell (a x a*sqrt(3), two Mo columns and two S2 columns) is repeated nx x ny times
+// to fill the L x L field exactly; nx, ny are chosen so that the cell sizes ax = L/nx, ay = L/ny are closest to a = 3.16 A and a*sqrt(3), so the lattice is slightly strained (reported by mos2Cell).
+// Columns (fractional cell coordinates): Mo (0,0), (1/2,1/2); S2 (1/2,1/6), (0,2/3) with S2 = two S atoms on top of each other, a Mo-S2 distance of a/sqrt(3) = 1.82 A.
+// Weights are projected-potential strengths in the units of atomProfile (Mo 1, S2 0.75). Mo sits at the centre pixel (N/2, N/2).
+function mos2Cell(L){
+  const a=3.16, b=a*Math.sqrt(3); let best=null;
+  for(let nx=1;nx<=60;nx++) for(let ny=1;ny<=60;ny++){ const ex=L/nx/a-1, ey=L/ny/b-1, cost=ex*ex+ey*ey; if(!best||cost<best.cost) best={nx,ny,ax:L/nx,ay:L/ny,ex,ey,cost}; }
+  return best;
+}
+function shapeMoS2(N,L){
+  const C=mos2Cell(L), dx=L/N, cols=[[0,0,1],[0.5,0.5,1],[0.5,1/6,0.75],[0,2/3,0.75]], out=new Float64Array(N*N), Rpx=Math.ceil(4/dx);
+  for(let i=0;i<C.nx;i++) for(let j=0;j<C.ny;j++) for(const [fx,fy,w] of cols){
+    const px=N/2+(i+fx)*C.ax/dx, py=N/2+(j+fy)*C.ay/dx, cx=Math.round(px), cy=Math.round(py);
+    for(let v=cy-Rpx;v<=cy+Rpx;v++) for(let u=cx-Rpx;u<=cx+Rpx;u++){ const r=Math.hypot((u-px)*dx,(v-py)*dx); if(r>4) continue; out[(((v%N)+N)%N)*N+(((u%N)+N)%N)]+=w*atomProfile(r); } }
+  return out;
+}
+// Reflections of the periodic MoS2 cell for the Qp tableau: Q = (h nx, v ny) px with h+v even (centred cell). Columns are h, tiles in a column are v = -(nr-1)..(nr-1) of the
+// same parity as h, so odd columns sit half a tile off and the tableau is a map of the reciprocal lattice. 3 x 3 gives Q = 0 and the six first-order reflections.
+function mos2Reflections(N,L,nr,nc){
+  const C=mos2Cell(L), pts=[], h0=Math.floor(nc/2);
+  for(let c=0;c<nc;c++) for(let v=nr-1;v>=-(nr-1);v--){ const h=c-h0; if((h+v)%2) continue; const mx=h*C.nx, my=v*C.ny; if(Math.abs(mx)<N/2&&Math.abs(my)<N/2) pts.push({c,h,v,mx,my}); }
+  return {pts,nx:C.nx,ny:C.ny};
+}
 function shapeTwoAtoms(N,L,d,angDeg){ const a=angDeg*Math.PI/180, h=d/2; return shapeAtoms(N,L,[[h*Math.cos(a),h*Math.sin(a)],[-h*Math.cos(a),-h*Math.sin(a)]]); }
 // Place a normalised h x w image (row 0 = top) into the N x N grid, centred, filling `fill` of the field of view
 function placeImage(N,vals,w,h,fill){
@@ -637,6 +661,7 @@ function rotateImg(a,N,deg){ if(!deg) return a; const th=deg*Math.PI/180, c=Math
 function buildLayers(p){   // returns [layer1, layer2|null]; layer 2 lies p.zsep nm downstream of layer 1
   const N=p.N, L=p.L;
   if(p.obj==="atom") return [shapeAtoms(N,L,[[0,0]]),null];
+  if(p.obj==="mos2") return [shapeMoS2(N,L),null];
   if(p.obj==="two"){ const a=p.oang*Math.PI/180, h=p.sep/2; return [shapeAtoms(N,L,[[h*Math.cos(a),h*Math.sin(a)]]), shapeAtoms(N,L,[[-h*Math.cos(a),-h*Math.sin(a)]])]; }
   if(p.obj==="duck"||p.obj==="ducks2"){ const d=normMax(gaussBlur(placeImage(N,duckVals(),DUCK_N,DUCK_N,p.fill),N,0.12/(L/N))); if(p.obj!=="ducks2") return [d,null]; const s=Math.round(p.dsep/2/(L/N)); return [rotateImg(rollX(d,N,-s),N,p.oang),rotateImg(rollX(mirrorX(d,N),N,s),N,p.oang)]; }
   const f=S.file; if(!f) return [new Float64Array(N*N),null];
@@ -668,7 +693,7 @@ function readParams(){
   return p;
 }
 function readDisplay(){ return { cmap:$("cmap").value, dpS:$("dpS").value, dpN:$("dpN").checked, vbS:$("vbS").value, tile:Math.max(24,Math.min(220,g("tile",92))), pix:$("pix").checked, bfo:$("bfo").checked, bff:$("bff").checked, cap:$("cap").checked, ftS:$("ftS").value, ftO:$("ftO").checked }; }
-function objName(p){ return p.obj==="atom"?"single atom":p.obj==="two"?`two atoms, ${fmt(p.sep)} Å apart at ${fmt(p.oang)}°${p.zsep>0?`, 2nd ${fmt(p.zsep)} nm deeper`:""}`:p.obj==="duck"?"duck":p.obj==="ducks2"?`two ducks, 2nd flipped, ${fmt(p.dsep)} Å apart${p.oang?`, rotated ${fmt(p.oang)}°`:""}, ${fmt(p.zsep)} nm deeper`:(S.file?S.file.name:"no file"); }
+function objName(p){ return p.obj==="atom"?"single atom":p.obj==="mos2"?"MoS₂ monolayer (periodic)":p.obj==="two"?`two atoms, ${fmt(p.sep)} Å apart at ${fmt(p.oang)}°${p.zsep>0?`, 2nd ${fmt(p.zsep)} nm deeper`:""}`:p.obj==="duck"?"duck":p.obj==="ducks2"?`two ducks, 2nd flipped, ${fmt(p.dsep)} Å apart${p.oang?`, rotated ${fmt(p.oang)}°`:""}, ${fmt(p.zsep)} nm deeper`:(S.file?S.file.name:"no file"); }
 function caption(p){
   const A=p.A1?`, A1 = ${fmt(p.A1)} nm at ${fmt(p.A1a)}°`:"", C3=p.C3?`, C3 = ${fmt(p.C3)} µm`:"";
   return `${p.kV} kV, α = ${fmt(p.alpha)} mrad, C1 = ${fmt(p.C1)} nm${A}${C3}; object: ${objName(p)}, peak φ = ${fmt(p.phi)} rad (${p.model==="exp"?"exp(iφ)":"1 + iφ"}); ${p.N}×${p.N} grid, field of view ${fmt(p.L)} Å`;
@@ -717,13 +742,14 @@ async function run(){
     S.sg={lat:g,nr:p.sr,nc:p.sc,Dpx:g.Dpx,W,Wc:g.Wc,x0:g.x0,tiles}; S.sgKey=sgKey;
   }
   if(needQm){
-    const ql=detLattice(N,sim.KmaxPx,p.qwin,p.qr,p.qc), tiles=[]; await sleep0(); if(token!==S.token) return;
+    let ql=detLattice(N,sim.KmaxPx,p.qwin,p.qr,p.qc); const tiles=[];
+    if(p.obj==="mos2") ql={pts:mos2Reflections(N,p.L,p.qr,p.qc).pts,Dpx:ql.Dpx,pitch:0,recip:true}; await sleep0(); if(token!==S.token) return;
     if(!sim.two) for(const q of ql.pts){ tiles.push(qMap(sim,q.mx,q.my,dl.Dpx,S.work,S.work2)); done++; if(await yieldIf()) return; }
     S.qm={lat:ql,nr:p.qr,nc:p.qc,Dpx:dl.Dpx,Wt:2*dl.Dpx+1,tiles,two:sim.two}; S.qmKey=qmKey;
   }
   $("cprog").style.width="100%";
   const el=(performance.now()-t0)/1000;
-  $("cstat").textContent=`${p.dr*p.dc} diffraction patterns, ${p.vr*p.vc} vBF images and ${p.sr*p.sc} sinograms and ${p.qr*p.qc} Q_p maps computed on a ${N}×${N} grid in ${el.toFixed(el<10?2:1)} s.`;
+  $("cstat").textContent=`${p.dr*p.dc} diffraction patterns, ${p.vr*p.vc} vBF images and ${p.sr*p.sc} sinograms and ${S.qm?S.qm.tiles.length:0} Q_p maps computed on a ${N}×${N} grid in ${el.toFixed(el<10?2:1)} s.`;
   renderAll();
 }
 function updateInfo(){
@@ -733,7 +759,8 @@ function updateInfo(){
   if(sim.KmaxPx<8) warns.push(`The aperture has only ${sim.KmaxPx.toFixed(1)} pixels in radius. Increase the field of view.`);
   if(sim.KmaxPx>p.N/4) warns.push(`The aperture radius (${sim.KmaxPx.toFixed(1)} px) exceeds N/4, so intensity images will alias. Reduce the field of view or raise the grid.`);
   const ext = p.obj==="atom"?1.5 : p.obj==="two"?p.sep/2+1.5 : p.fill*p.L/2+(p.obj==="ducks2"?Math.abs(p.dsep)/2:0);
-  if(ext+rp>p.L-ext) warns.push("The probe may reach the periodic image of the object. Increase the field of view or reduce the defocus.");
+  if(p.obj!=="mos2"&&ext+rp>p.L-ext) warns.push("The probe may reach the periodic image of the object. Increase the field of view or reduce the defocus.");
+  if(p.obj==="mos2"){ const C=mos2Cell(p.L), pc=v=>(v>=0?"+":"−")+Math.abs(v*100).toFixed(1)+"%"; warns.push(`MoS₂: ${C.nx} × ${C.ny} cells fill the field exactly; a<sub>x</sub> = ${C.ax.toFixed(3)} Å (${pc(C.ex)}), a<sub>y</sub> = ${C.ay.toFixed(3)} Å (${pc(C.ey)}) against 3.16 and 5.473 Å. Change the field of view to reduce the strain.`); }
   $("gridInfo").innerHTML=`pixel ${(p.L/p.N).toFixed(3)} Å &nbsp; K<sub>max</sub> = ${sim.KmaxPx.toFixed(1)} detector pixels<br>detector pixel = ${dk.toFixed(4)} Å⁻¹ = ${(dk*O.lam*1e3).toFixed(3)} mrad`+warns.map(w=>`<br><span class="warn">${w}</span>`).join("");
   $("latInfo").innerHTML=`probe step ${(pl.step*sim.dx).toFixed(2)} Å<br>detector pitch ${dl.pitch} px = ${fmt(dl.pitch/sim.KmaxPx*U.f)} ${U.html}`;
 }
@@ -757,10 +784,19 @@ function vbCanvases(V,disp){
 function ftHalf(kind,disp){   // half-width of the displayed window in pixels, and the stored half-width
   const sim=S.sim, full=S.vb.Qm; return {h:Math.max(3,Math.min(full,Math.round(2.2*sim.KmaxPx))), full};
 }
+// Periodic lattice: the transform is a set of one-pixel spots, lost when a tile is shrunk. Draw each reflection as a disc carrying its value.
+function spotR(C){ return Math.max(1,Math.floor(0.38*Math.min(Math.hypot(C.nx,C.ny),2*C.ny))); }
+function ftSpots(crops,h,W,disp,lt){
+  const C=mos2Cell(S.p.L), R=spotR(C), ref=[]; for(let a=-Math.floor(h/C.nx);a*C.nx<=h;a++) for(let b=-Math.floor(h/C.ny);b*C.ny<=h;b++) if((a+b)%2===0&&(a||b)) ref.push([h+a*C.nx,h-b*C.ny]);
+  let m=0; for(const t of crops) for(const [x,y] of ref) m=Math.max(m,t[y*W+x]); m=m||1;
+  const f=disp.ftS==="lin"? (v=>v/m) : disp.ftS==="log"? (v=>(Math.log10(Math.max(v/m,1e-3))+3)/3) : (v=>Math.sqrt(v/m));
+  return {h,W,imgs:crops.map(t=>{ const o=new Float32Array(W*W); for(const [x,y] of ref){ const v=f(t[y*W+x]); for(let j=-R;j<=R;j++) for(let i=-R;i<=R;i++) if(i*i+j*j<=R*R&&x+i>=0&&x+i<W&&y+j>=0&&y+j<W) o[(y+j)*W+x+i]=v; } return mapCanvas(o,W,W,0,1,lt); })};
+}
 function ftCanvases(kind,disp){
   const D=S.vb, {h,full}=ftHalf(kind,disp), Wf=2*full+1, W=2*h+1, lt=lut(disp.cmap), crops=D.ft.map(t=>{ const o=new Float32Array(W*W); for(let r=0;r<W;r++) for(let c=0;c<W;c++) o[r*W+c]=t[(full-h+r)*Wf+(full-h+c)]; return o; });
   if(kind==="vbf"&&disp.ftO&&D.spec){ const sp=new Float32Array(W*W); for(let r=0;r<W;r++) for(let c=0;c<W;c++) sp[r*W+c]=D.spec[(full-h+r)*Wf+(full-h+c)];
     let sm=0; for(const v of sp) if(v>sm) sm=v; const fl=2e-2*sm; for(const t of crops) for(let i=0;i<t.length;i++) t[i]= sp[i]>fl? t[i]/sp[i] : 0; }
+  if(S.p.obj==="mos2") return ftSpots(crops,h,W,disp,lt);
   let m=0; for(const t of crops) for(const v of t) if(v>m) m=v;
   if(kind==="vbf"&&disp.ftO&&D.spec){ const all=[]; for(const t of crops) for(const v of t) if(v>0) all.push(v); if(all.length>100){ all.sort((p,q)=>p-q); m=all[Math.floor(0.999*(all.length-1))]; } }
   m=m||1;
@@ -787,9 +823,10 @@ function tableauFig(kind,disp){
   if(kind==="qm"&&D.two) return {w:420,h:80,items:[{t:"text",s:"Q_p tableau: I(K_f) at each Q_p",x:4,y:16,size:14,bold:true,anchor:"start"},{t:"text",s:"Not available for two layers at different depth: the map over K_f for fixed Q_p",x:4,y:40,size:11,color:"#555",anchor:"start"},{t:"text",s:"is computed from the single-layer object spectrum.",x:4,y:55,size:11,color:"#555",anchor:"start"}],hits:[]};
   const FT=isFT?ftCanvases(kind,disp):null, T=Math.round(disp.tile), gap=3, fs=12, nr=D.nr, nc=D.nc, imgs=isFT?FT.imgs:kind==="qm"?qmCanvases(disp):kind==="dp"?dpCanvases(D,disp):vbCanvases(D,disp), pts=D.lat.pts;
   if(isFT) (S.fti=S.fti||{})[kind]=FT.h;
-  const colVals=[], rowVals=[];
-  for(let c=0;c<nc;c++) colVals.push(base==="dp"? fmt((pts[c].px-sim.N/2)*sim.dx) : fmt(pts[c].mx/sim.KmaxPx*U.f));
-  for(let r=0;r<nr;r++) rowVals.push(base==="dp"? fmt((pts[r*nc].py-sim.N/2)*sim.dx) : fmt(pts[r*nc].my/sim.KmaxPx*U.f));
+  const rec=kind==="qm"&&D.lat.recip, colVals=[], rowVals=[], cellQ=rec?mos2Cell(p.L):null;
+  if(rec){ for(let c=0;c<nc;c++) colVals.push(fmt((c-Math.floor(nc/2))*cellQ.nx/sim.KmaxPx*U.f)); for(let v=nr-1;v>=-(nr-1);v--) rowVals.push(fmt(v*cellQ.ny/sim.KmaxPx*U.f)); }
+  else for(let c=0;c<nc;c++) colVals.push(base==="dp"? fmt((pts[c].px-sim.N/2)*sim.dx) : fmt(pts[c].mx/sim.KmaxPx*U.f));
+  if(!rec) for(let r=0;r<nr;r++) rowVals.push(base==="dp"? fmt((pts[r*nc].py-sim.N/2)*sim.dx) : fmt(pts[r*nc].my/sim.KmaxPx*U.f));
   mctx.font=`${fs}px ${FONT}`; const lw=Math.max(...rowVals.map(s=>mctx.measureText(s).width)), cw=Math.max(...colVals.map(s=>mctx.measureText(s).width));
   const Lm=Math.round(24+lw+8), stride=Math.max(1,Math.ceil((cw+6)/(T+gap)));
   let yy=14; const items=[];
@@ -797,17 +834,17 @@ function tableauFig(kind,disp){
   const wrap=(s,font,maxW)=>{ mctx.font=font; const out=[]; let cur=""; for(const w of s.split(" ")){ const t=cur?cur+" "+w:w; if(cur&&mctx.measureText(t.replace(/[_^{}]/g,"")).width>maxW){ out.push(cur); cur=w; } else cur=t; } if(cur) out.push(cur); return out; };
   wrap({dp:"Diffraction tableau: I(K_f) at each probe position R_p",vb:"vBF tableau: I(R_p) at each detector pixel K_f",qm:"Q_p tableau: |FT I|(K_f) at each spatial frequency Q_p",vbf:"Fourier transform of the vBF tableau: |FT I|(Q_p) at each detector pixel K_f"}[kind],`bold 14px ${FONT}`,W0-8).forEach((ln,i)=>{ if(i){ yy+=17; } items.push({t:"text",s:ln,x:4,y:yy,size:14,bold:true,anchor:"start"}); });
   const lines=[]; if(disp.cap) lines.push(caption(p));
-  if(kind==="qm"){ const a=(D.Dpx+0.5)/sim.KmaxPx*U.f; lines.push(`Each tile: |FT over R_p of I| as a map over K_f, from ${fmt(-a)} to ${fmt(a)} ${U.lab} in x and y, for the Q_p labelled on the edges (Q_p = 0 removed, as in the vBF Fourier tableau)${disp.ftO?"; divided by the object spectrum, so a weak-phase tile is |T(K_f, Q_p)|":""}; common ${disp.ftS==="lin"?"linear":disp.ftS==="log"?"log":"square-root"} scale`+(disp.bfo?"; dashed circles: apertures centred at 0 and ±Q_p":"")); }
-  if(kind==="vbf"){ const a=(FT.h+0.5)/sim.KmaxPx*U.f; lines.push(`Each tile: |FT over R_p of the vBF image| against Q_p, from ${fmt(-a)} to ${fmt(a)} ${U.lab} in x and y (Q_p = 0 removed${disp.ftO?"; divided by the object spectrum, so a weak-phase tile is |T(K_f, Q_p)|":""}; common ${disp.ftS==="lin"?"linear":disp.ftS==="log"?"log":"square-root"} scale)`+(disp.bfo?"; dashed circles: aperture shifted by ±K_f":"")); }
+  if(kind==="qm"){ const a=(D.Dpx+0.5)/sim.KmaxPx*U.f; lines.push(`Each tile: |FT over R_p of I| as a map over K_f, from ${fmt(-a)} to ${fmt(a)} ${U.lab} in x and y, for the Q_p labelled on the edges${rec?", at the MoS₂ reflections":""} (Q_p = 0 removed, as in the vBF Fourier tableau)${disp.ftO?"; divided by the object spectrum, so a weak-phase tile is |T(K_f, Q_p)|":""}; common ${disp.ftS==="lin"?"linear":disp.ftS==="log"?"log":"square-root"} scale`+(disp.bfo?"; dashed circles: apertures centred at 0 and ±Q_p":"")); }
+  if(kind==="vbf"){ const a=(FT.h+0.5)/sim.KmaxPx*U.f; lines.push(`Each tile: |FT over R_p of the vBF image| against Q_p, from ${fmt(-a)} to ${fmt(a)} ${U.lab} in x and y (Q_p = 0 removed${disp.ftO?"; divided by the object spectrum, so a weak-phase tile is |T(K_f, Q_p)|":""}; common ${disp.ftS==="lin"?"linear":disp.ftS==="log"?"log":"square-root"} scale)`+(disp.bfo?"; dashed circles: aperture shifted by ±K_f":"")+(p.obj==="mos2"?"; each reflection is drawn as an enlarged spot":"")); }
   if(lines.length){ yy+=3; lines.forEach(t=>wrap(t,`11px ${FONT}`,W0-8).forEach(ln=>{ yy+=14; items.push({t:"text",s:ln,x:4,y:yy,size:11,color:"#555",anchor:"start"}); })); yy+=4; }
   const axY=yy+22, labY=axY+16, Ty=labY+12, tw=nc*(T+gap)-gap, th=nr*(T+gap)-gap;
   items.push({t:"text",s:base==="dp"?"probe position x (Å)":base==="qm"?`Q_{p,x} (${U.lab})`:`K_{f,x} (${U.lab})`,x:Lm+tw/2,y:axY,size:fs+1,anchor:"middle"});
   items.push({t:"text",s:base==="dp"?"probe position y (Å)":base==="qm"?`Q_{p,y} (${U.lab})`:`K_{f,y} (${U.lab})`,x:11,y:Ty+th/2,size:fs+1,anchor:"middle",rot:-90});
   const hits=[];
   for(let c=0;c<nc;c++) if(c%stride===0) items.push({t:"text",s:colVals[c],x:Lm+c*(T+gap)+T/2,y:labY,size:fs,anchor:"middle"});
-  for(let r=0;r<nr;r++) items.push({t:"text",s:rowVals[r],x:Lm-5,y:Ty+r*(T+gap)+T/2,size:fs,anchor:"end"});
-  for(let r=0;r<nr;r++) for(let c=0;c<nc;c++){
-    const idx=r*nc+c, x=Lm+c*(T+gap), y=Ty+r*(T+gap);
+  for(let r=0;r<rowVals.length;r++) items.push({t:"text",s:rowVals[r],x:Lm-5,y:Ty+r*(T+gap)/(rec?2:1)+T/2,size:fs,anchor:"end"});
+  for(let idx=0;idx<pts.length;idx++){
+    const c=rec?pts[idx].c:idx%nc, r=rec?(nr-1-pts[idx].v)/2:Math.floor(idx/nc), x=Lm+c*(T+gap), y=Ty+r*(T+gap);
     items.push({t:"img",src:imgs[idx],x,y,w:T,h:T,smooth:!disp.pix});
     let stroke="#333", lwid=0.8;
     if(base==="dp"){ stroke=probeColor(idx,nr*nc); lwid=2.5; }
@@ -951,6 +988,8 @@ function hookSino(){
   });
   cv.addEventListener("mouseleave",()=>{ hideTip(); hl.style.display="none"; });
 }
+function snapRef(c,r,hh){ if(S.p.obj!=="mos2") return [c,r]; const C=mos2Cell(S.p.L), R=spotR(C), x=c-hh, y=hh-r, a0=Math.round(x/C.nx), b0=Math.round(y/C.ny);   // hovering a spot reads its reflection
+  for(let a=a0-1;a<=a0+1;a++) for(let b=b0-1;b<=b0+1;b++){ const X=a*C.nx, Y=b*C.ny; if((a+b)%2===0&&Math.abs(X)<=hh&&Math.abs(Y)<=hh&&(X-x)**2+(Y-y)**2<=R*R) return [hh+X,hh-Y]; } return [c,r]; }
 function hookFT(cvId,hlId,kind){
   const cv=$(cvId), hl=$(hlId);
   cv.addEventListener("mousemove",e=>{
@@ -958,7 +997,7 @@ function hookFT(cvId,hlId,kind){
     const r=cv.getBoundingClientRect(), sc=fig.w/r.width, px=(e.clientX-r.left)*sc, py=(e.clientY-r.top)*sc, h=fig.hits.find(h=>px>=h.x&&px<h.x+h.w&&py>=h.y&&py<h.y+h.h);
     if(!h){ hideTip(); setHL(hl,cv,fig,null); if(S.hl){ S.hl=null; redrawGuide(); } return; }
     setHL(hl,cv,fig,h); if(!S.hl||S.hl.kind!=="vb"||S.hl.idx!==h.idx){ S.hl={kind:"vb",idx:h.idx}; redrawGuide(); }
-    const sim=S.sim, O=S.O, U=unitInfo(O), q=D.lat.pts[h.idx], hh=S.fti[kind], W=2*hh+1, full=D.Qm, Wf=2*full+1, c=Math.min(W-1,Math.floor((px-h.x)/h.w*W)), rr=Math.min(W-1,Math.floor((py-h.y)/h.h*W)), v=D.ft[h.idx][(full-hh+rr)*Wf+(full-hh+c)];
+    const sim=S.sim, O=S.O, U=unitInfo(O), q=D.lat.pts[h.idx], hh=S.fti[kind], W=2*hh+1, full=D.Qm, Wf=2*full+1, [c,rr]=snapRef(Math.min(W-1,Math.floor((px-h.x)/h.w*W)),Math.min(W-1,Math.floor((py-h.y)/h.h*W)),hh), v=D.ft[h.idx][(full-hh+rr)*Wf+(full-hh+c)];
     const kstr=(a,b)=>`(${fmt(a/sim.KmaxPx*U.f)}, ${fmt(b/sim.KmaxPx*U.f)}) ${U.html}`;
     showTip(e,`K<sub>f</sub> = ${kstr(q.mx,q.my)}<br>Q<sub>p</sub> = ${kstr(c-hh,hh-rr)}<br>|FT I| = ${(v*1e3).toPrecision(3)} × 10⁻³`);
   });
